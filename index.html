@@ -549,7 +549,11 @@ function esc(s) {
   });
 }
 function money(n) { return '\u20B9 ' + Number(n || 0).toFixed(2); }
-function today() { return new Date().toISOString().slice(0, 10); }
+function today() {
+  // local date, not UTC (UTC gave yesterday's date before 5:30 AM in India)
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
 
 function go(tab) {
   ['today', 'leave', 'slip', 'hist', 'hol', 'pol'].forEach(function (t) {
@@ -682,7 +686,7 @@ function loadHome(silent) {
     .catch(function (e) {
       busy(false);
       showSkeleton(false);
-      if (/session/i.test(e.message)) { doLogout(); say('login-msg', e.message, 'err'); }
+      if (/session has expired/i.test(e.message)) { doLogout(); say('login-msg', e.message, 'err'); }
       else say('home-msg', e.message, 'err');
     });
 }
