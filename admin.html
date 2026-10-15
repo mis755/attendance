@@ -251,7 +251,7 @@
           <div class="scroll">
             <table>
               <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Department</th>
-                <th>Site</th><th>Shift</th><th>Joined</th><th>Salary</th><th>Status</th></tr></thead>
+                <th>Site</th><th>Shift</th><th>Joined</th><th>Salary</th><th>Status</th><th>Leave (year)</th></tr></thead>
               <tbody id="emp-body"></tbody>
             </table>
           </div>
@@ -442,7 +442,20 @@ var NO_RETRY = ['checkIn', 'checkOut', 'applyLeave', 'cancelLeave',
                 'adminSetLock', 'adminEarlyExit', 'adminSaveNote',
                 'adminAddWeekOff', 'adminRemoveWeekOff', 'adminBankFile'];
 
+var _inflight = {};
 function api(action, payload) {
+  // v7.4: a double click on Approve / Generate etc. sends ONE request -
+  // an identical request that is still running is simply shared.
+  var key = action + '|' + JSON.stringify(payload || {});
+  if (_inflight[key]) return _inflight[key];
+  var p = apiSend(action, payload);
+  _inflight[key] = p;
+  var clear = function () { delete _inflight[key]; };
+  p.then(clear, clear);
+  return p;
+}
+
+function apiSend(action, payload) {
   var body = Object.assign({ action: action, token: S.token || '' }, payload || {});
   var maxTries = (NO_RETRY.indexOf(action) === -1) ? 3 : 1;
   if (!API_URL || API_URL.indexOf('http') !== 0) {
@@ -497,7 +510,11 @@ function api(action, payload) {
 
 /* ---------------- helpers ---------------- */
 function $(id) { return document.getElementById(id); }
-function busy(on) { $('busy').classList.toggle('on', !!on); }
+var _busyN = 0;
+function busy(on) {
+  _busyN = Math.max(0, _busyN + (on ? 1 : -1));
+  $('busy').classList.toggle('on', _busyN > 0);
+}
 function say(id, t, k) { var e = $(id); e.className = 'msg show ' + (k || 'ok'); e.textContent = t; }
 function today() {
   // local date, not UTC (UTC gave yesterday's date before 5:30 AM in India)
@@ -527,6 +544,15 @@ function statusTag(s) {
   else if (s === 'ABSENT' || s === 'UNPAID LEAVE' || s === 'LOCATION FAILED') cls = 't-late';
   return '<span class="tag ' + cls + '">' + esc(s) + '</span>';
 }
+/** "6.5/24 left · now 2.5" for Office staff, '-' for everyone else. */
+function leaveText(dept, lv) {
+  if (!lv || String(dept || '').trim().toLowerCase() !== 'office') return '';
+  var left = Math.max(0, Number(lv.left) || 0);
+  return '<b>' + left + '/' + (lv.total || 24) + '</b> left' +
+    '<div class="sub">usable now ' + Math.max(0, Number(lv.now) || 0) + '</div>';
+}
+var _cache = {};          // last data per screen - painted at once, refreshed behind
+
 function empty(cols, text) {
   return '<tr><td colspan="' + cols + '"><div class="empty">' + text + '</div></td></tr>';
 }
@@ -573,11 +599,12 @@ function start() {
     // everything arrived with the login - nothing more to fetch
     if (b.masters && b.dashboard && b.activity) return;
     // only part of it arrived - quietly fetch the rest
-    if (!b.masters) { loadMasters().then(function () { if (!b.dashboard) loadDashboard(); }); return; }
-    loadDashboard();
+    if (!b.masters) loadMasters();
+    if (!b.dashboard || !b.activity) loadDashboard();
     return;
   }
-  loadMasters().then(function () { loadDashboard(); });
+  loadMasters();          // filters - not needed to draw the dashboard
+  loadDashboard();        // so both go out at the same time
 }
 
 function toggleNav() {
@@ -637,12 +664,18 @@ function fill(id, pairs) {
 /* ---------------- dashboard ---------------- */
 function loadDashboard() {
   busy(true);
-  api('adminDashboard', { date: today() }).then(function (d) {
-    paintDashboard(d);
-    return api('adminRecentActivity', { date: today(), limit: 30 });
-  }).then(function (rows) {
+  api('adminHome', { date: today(), limit: 30 }).then(function (h) {
     busy(false);
-    paintActivity(rows);
+    paintDashboard(h.dashboard);
+    paintActivity(h.activity);
+  }).catch(function (e) {
+    if (/Unknown request/i.test(e.message)) {       // old server - two calls
+      return api('adminDashboard', { date: today() }).then(function (d) {
+        paintDashboard(d);
+        return api('adminRecentActivity', { date: today(), limit: 30 });
+      }).then(function (rows) { busy(false); paintActivity(rows); });
+    }
+    throw e;
   }).catch(function (e) {
     busy(false);
     if (/session has expired/i.test(e.message)) doLogout();
@@ -740,25 +773,30 @@ function saveNote() {
 
 /* ---------------- employees ---------------- */
 function loadEmployees() {
+  if (_cache.emp) paintEmployees(_cache.emp);          // instant, then refresh
   busy(true);
   api('adminEmployees', {}).then(function (rows) {
     busy(false);
-    $('emp-count').textContent = rows.length;
-    var tb = $('emp-body');
-    if (!rows.length) { tb.innerHTML = empty(9, 'No employees yet.'); return; }
-    tb.innerHTML = '';
-    rows.forEach(function (r) {
-      var active = String(r.status).toLowerCase() === 'active';
-      var tr = document.createElement('tr');
-      tr.innerHTML = '<td class="num">' + esc(r.empId) + '</td>' +
-        '<td><div class="name">' + esc(r.name) + '</div><div class="sub">' + esc(r.mobile || '') + '</div></td>' +
-        '<td>' + esc(r.designation || '-') + '</td><td>' + esc(r.department || '-') + '</td>' +
-        '<td>' + esc(r.siteId || '-') + '</td><td>' + esc(r.shiftId || '-') + '</td>' +
-        '<td class="num">' + (r.joining || '-') + '</td><td class="num">' + money(r.salary) + '</td>' +
-        '<td><span class="tag ' + (active ? 't-in' : 't-mute') + '">' + esc(r.status) + '</span></td>';
-      tb.appendChild(tr);
-    });
-  }).catch(function (e) { busy(false); $('emp-body').innerHTML = empty(9, e.message); });
+    _cache.emp = rows;
+    paintEmployees(rows);
+  }).catch(function (e) { busy(false); if (!_cache.emp) $('emp-body').innerHTML = empty(10, e.message); });
+}
+
+function paintEmployees(rows) {
+  $('emp-count').textContent = rows.length;
+  var tb = $('emp-body');
+  if (!rows.length) { tb.innerHTML = empty(10, 'No employees yet.'); return; }
+  // one innerHTML write instead of one DOM insert per row
+  tb.innerHTML = rows.map(function (r) {
+    var active = String(r.status).toLowerCase() === 'active';
+    return '<tr><td class="num">' + esc(r.empId) + '</td>' +
+      '<td><div class="name">' + esc(r.name) + '</div><div class="sub">' + esc(r.mobile || '') + '</div></td>' +
+      '<td>' + esc(r.designation || '-') + '</td><td>' + esc(r.department || '-') + '</td>' +
+      '<td>' + esc(r.siteId || '-') + '</td><td>' + esc(r.shiftId || '-') + '</td>' +
+      '<td class="num">' + (r.joining || '-') + '</td><td class="num">' + money(r.salary) + '</td>' +
+      '<td><span class="tag ' + (active ? 't-in' : 't-mute') + '">' + esc(r.status) + '</span></td>' +
+      '<td class="num">' + (leaveText(r.department, r.leave) || '-') + '</td></tr>';
+  }).join('');
 }
 
 /* ---------------- attendance log ---------------- */
@@ -773,6 +811,18 @@ function loadAttendance() {
     var tb = $('att-body');
     if (!rows.length) { tb.innerHTML = empty(11, 'No records for these filters.'); return; }
     tb.innerHTML = '';
+    S.attRows = rows; S.attShown = 0;
+    paintAttendanceMore();
+  }).catch(function (e) { busy(false); say('att-msg', e.message, 'err'); });
+}
+
+/** Adds the next 200 rows; a "Show more" row stays at the bottom. */
+function paintAttendanceMore() {
+    var tb = $('att-body');
+    var more = $('att-more'); if (more) more.parentNode.removeChild(more);
+    var rows = S.attRows.slice(S.attShown, S.attShown + 200);
+    S.attShown += rows.length;
+    var frag = document.createDocumentFragment();
     rows.forEach(function (r) {
       var early = '-';
       if (r.earlyExit > 0) {
@@ -792,11 +842,18 @@ function loadAttendance() {
         '<td class="num">' + early + '</td>' +
         '<td class="num">' + (r.distance ? r.distance + ' m' : '-') + '</td>' +
         '<td class="num">' + (r.hours || 0) + '</td>' +
-        '<td>' + (th ? '<img class="thumb" src="' + th + '" onclick="viewPhoto(\'' + r.photo +
+        '<td>' + (th ? '<img class="thumb" loading="lazy" src="' + th + '" onclick="viewPhoto(\'' + r.photo +
           '\')" onerror="this.style.display=\'none\'">' : '-') + '</td>';
-      tb.appendChild(tr);
+      frag.appendChild(tr);
     });
-  }).catch(function (e) { busy(false); say('att-msg', e.message, 'err'); });
+    tb.appendChild(frag);
+    if (S.attShown < S.attRows.length) {
+      var tr2 = document.createElement('tr');
+      tr2.id = 'att-more';
+      tr2.innerHTML = '<td colspan="11" style="text-align:center"><button class="btn-line sm" ' +
+        'onclick="paintAttendanceMore()">Show more (' + (S.attRows.length - S.attShown) + ' left)</button></td>';
+      tb.appendChild(tr2);
+    }
 }
 
 function approveEarly(id) {
@@ -820,9 +877,17 @@ function closeDay() {
 
 /* ---------------- leave ---------------- */
 function loadLeaves() {
+  var f = $('lv-filter').value;
+  if (_cache['lv|' + f]) paintLeaves(_cache['lv|' + f]);
   busy(true);
-  api('adminLeaves', { status: $('lv-filter').value }).then(function (rows) {
+  api('adminLeaves', { status: f }).then(function (rows) {
     busy(false);
+    _cache['lv|' + f] = rows;
+    if ($('lv-filter').value === f) paintLeaves(rows);
+  }).catch(function (e) { busy(false); say('lv-msg', e.message, 'err'); });
+}
+
+function paintLeaves(rows) {
     var tb = $('lv-body');
     if (!rows.length) { tb.innerHTML = empty(9, 'No requests.'); return; }
     tb.innerHTML = '';
@@ -832,8 +897,11 @@ function loadLeaves() {
           '<button class="btn-red sm" onclick="decide(\'' + r.leaveId + '\',\'Rejected\')">Reject</button>'
         : '-';
       var tr = document.createElement('tr');
+      var lvTxt = leaveText(r.department, r.bal);
       tr.innerHTML = '<td><div class="name">' + esc(r.name) + '</div><div class="sub">' +
-          esc(r.empId) + ' · ' + esc(r.department) + '</div></td>' +
+          esc(r.empId) + ' · ' + esc(r.department) + '</div>' +
+          (lvTxt ? '<div class="sub">Leave: ' + lvTxt.replace('<div class="sub">', ' · ').replace('</div>', '') + '</div>' : '') +
+          '</td>' +
         '<td>' + esc(r.type) + (r.emergency ? ' <span class="tag t-warn">EMG</span>' : '') + '</td>' +
         '<td class="num">' + r.from + '</td><td class="num">' + r.to + '</td>' +
         '<td class="num">' + r.days + '</td>' +
@@ -842,7 +910,6 @@ function loadLeaves() {
         '<td>' + statusTag(String(r.status).toUpperCase()) + '</td><td>' + action + '</td>';
       tb.appendChild(tr);
     });
-  }).catch(function (e) { busy(false); say('lv-msg', e.message, 'err'); });
 }
 
 function decide(id, decision) {
@@ -852,6 +919,7 @@ function decide(id, decision) {
   api('adminLeaveDecision', { leaveId: id, decision: decision, remarks: remarks })
     .then(function (d) {
       busy(false); say('lv-msg', d.message + ' Email sent to the employee.', 'ok');
+      _cache = {};          // balances changed
       loadLeaves();
     })
     .catch(function (e) { busy(false); say('lv-msg', e.message, 'err'); });
@@ -1133,9 +1201,16 @@ function printSlip() {
 
 /* ---------------- policy + holidays ---------------- */
 function loadPolicies() {
+  if (_cache.pol) paintPolicies(_cache.pol);
   busy(true);
   api('adminPolicies', {}).then(function (d) {
     busy(false);
+    _cache.pol = d;
+    paintPolicies(d);
+  }).catch(function (e) { busy(false); });
+}
+
+function paintPolicies(d) {
     var g = $('pol-grid');
     g.innerHTML = '';
     var b = d.defaultBundle;
@@ -1169,7 +1244,6 @@ function loadPolicies() {
         (h.paid ? 'Paid' : 'Unpaid') + '</span></td><td>' + esc(h.status) + '</td>';
       tb.appendChild(tr);
     });
-  }).catch(function (e) { busy(false); });
 }
 
 /* ---------------- month lock ---------------- */
