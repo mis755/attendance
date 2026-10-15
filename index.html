@@ -264,6 +264,13 @@
         <div id="m-lmnote" class="msg info show" style="margin-top:10px"></div>
       </div>
 
+      <!-- Casual leave for the whole leave year - Office staff only -->
+      <div class="card" id="cl-card" style="display:none">
+        <h2>Casual leave this year</h2>
+        <div class="row"><span id="cl-name"></span><b id="cl-val"></b></div>
+        <div class="note" id="cl-note"></div>
+      </div>
+
       <div class="foot" id="foot-time"></div>
     </div>
 
@@ -278,6 +285,8 @@
         </div>
         <div class="rows" style="margin-top:12px">
           <div class="row"><span>Full year allowance</span><b id="lb-year-max">0</b></div>
+          <div class="row" id="lb-left-row" style="display:none">
+            <span>Left for this year</span><b id="lb-left">0</b></div>
           <div class="row"><span>Credited this month</span><b id="lb-month">0</b></div>
           <div class="row"><span>Used this month</span><b id="lb-month-used">0</b></div>
           <div class="row" id="lb-join-row" style="display:none">
@@ -475,9 +484,12 @@ function api(action, payload) {
   }
 
   // A double tap, or two screens asking for the same thing at once,
-  // used to send two requests. Reads now share one.
-  var key = action + '|' + (payload && payload.month ? payload.month : '');
-  if (!isWrite && _inflight[key]) return _inflight[key];
+  // used to send two requests. Reads now share one. v7.4: an IDENTICAL
+  // write that is still running is shared too (double tap on Submit).
+  var key = isWrite
+    ? 'W|' + action + '|' + JSON.stringify(payload || {})
+    : action + '|' + (payload && payload.month ? payload.month : '');
+  if (_inflight[key]) return _inflight[key];
 
   var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
 
@@ -520,11 +532,9 @@ function api(action, payload) {
 
   var call = withTimeout(attempt(1), waitMs, controller);
 
-  if (!isWrite) {
-    _inflight[key] = call;
-    var clear = function () { delete _inflight[key]; };
-    call.then(clear, clear);
-  }
+  _inflight[key] = call;
+  var clear = function () { delete _inflight[key]; };
+  call.then(clear, clear);
   return call;
 }
 
@@ -600,7 +610,7 @@ async function doLogin() {
   loginBusy(true, 'Signing in…');
 
   try {
-    var d = await api('loginAny', { empId: id, password: pw });
+    var d = await api('loginAny', { empId: id, password: pw, noBoot: true });
 
     if (d.role === 'Admin') {
       try { localStorage.setItem('att_admin_token', d.token); } catch (e) {}
@@ -653,7 +663,7 @@ function doLogout() {
     localStorage.removeItem('att_token');
     localStorage.removeItem('att_dash');
   } catch (e) {}
-  S.token = null; S.dash = null; S.leaves = null;
+  S.token = null; S.dash = null; S.leaves = null; _paintedSig = '';
   loginBusy(false);
   hide('view-home'); show('view-login');
   try {
@@ -691,7 +701,17 @@ function loadHome(silent) {
     });
 }
 
+var _paintedSig = '';
 function paintHome(d) {
+  // v7.4: the saved copy and the fresh copy are usually identical - skip
+  // re-drawing every list when nothing but the clock has changed.
+  var sig = '';
+  try { sig = JSON.stringify(d, function (k, v) { return k === 'serverTime' ? undefined : v; }); } catch (e) {}
+  if (sig && sig === _paintedSig) {
+    if (d && d.serverTime) $('foot-time').textContent = 'Server time: ' + d.serverTime;
+    return;
+  }
+  _paintedSig = sig;
   (function () {
       S.dash = d; S.profile = d.profile;
 
@@ -731,6 +751,23 @@ function paintHome(d) {
       $('m-absent').textContent = d.summary.absent;
       $('m-lm').textContent = d.lateMarks.count + ' of ' + d.lateMarks.grace + ' free';
       $('m-bal').textContent = d.leaveBalance.balance + ' day(s)';
+
+      // Casual leave left for the whole year - sirf Office department ko
+      var clCard = $('cl-card');
+      var isOffice = String(d.profile.department || '').trim().toLowerCase() === 'office';
+      if (clCard) clCard.style.display = isOffice ? 'block' : 'none';
+      if (isOffice && d.leaveBalance) {
+        var lb = d.leaveBalance;
+        var yearTotal = Number(lb.yearMax || 24);                 // hamesha 24
+        var left = lb.yearLeft != null ? lb.yearLeft : lb.balance;
+        var yearLeft = Math.max(0, Math.round(Number(left || 0) * 100) / 100);
+        var nowUse = lb.available != null ? lb.available : lb.balance;
+        $('cl-name').textContent = d.profile.name;
+        $('cl-val').textContent = yearLeft + '/' + yearTotal + ' left';
+        $('cl-note').textContent = 'Usable now: ' + Math.max(0, Number(nowUse || 0)) +
+          ' day(s). +' + (lb.perMonth || 2) + ' on the 1st of every month. ' +
+          'Next month\'s leave cannot be taken in advance - extra leave is unpaid.';
+      }
 
       // pending leave - Today card par bhi aur nav par badge
       var pend = d.pendingLeaves || { count: 0, days: 0 };
@@ -832,7 +869,15 @@ function paintLeaves(d) {
         if (t.quota) paidBits.push(t.type + ': ' + t.left + ' / ' + t.quota + ' left');
         else unpaidBits.push(t.type);
       });
-      if (y.manual) {
+      $('lb-left-row').style.display = (y.yearLeft != null) ? 'flex' : 'none';
+      $('lb-left').textContent = (y.yearLeft != null ? Math.max(0, y.yearLeft) : 0) + ' day(s)';
+      if (y.openingSet) {
+        $('lb-note').textContent =
+          Math.max(0, y.yearLeft || 0) + ' of ' + (y.totalForYear || 24) + ' leave left for this year. ' +
+          'You can use ' + Math.max(0, y.available || 0) + ' now; ' + (y.thisMonthCredit || 2) +
+          ' more are added on the 1st of every month. Leave left from earlier months is used first. ' +
+          'Next month\'s leave cannot be taken in advance - anything beyond this is unpaid.';
+      } else if (y.manual) {
         $('lb-note').textContent =
           'Your entitlement for this leave year is ' + (y.creditedSoFar || 0) +
           ' day(s), set by the admin. ' + (y.usedSoFar || 0) + ' used, ' +
@@ -841,7 +886,8 @@ function paintLeaves(d) {
         $('lb-note').textContent =
           (y.thisMonthCredit || 2) + ' day(s) are added every month and build up to ' +
           (y.totalForYear || 24) + ' for the year. Anything left from earlier months is used ' +
-          'first. Earned, Casual and Sick leave all come out of this balance. ' +
+          'first; next month\'s leave cannot be taken in advance. ' +
+          'Earned, Casual and Sick leave all come out of this balance. ' +
           'Unpaid Leave is always deducted from salary.';
       } else {
         $('lb-note').textContent =
