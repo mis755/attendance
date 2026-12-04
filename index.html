@@ -73,7 +73,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .ibtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink2);position:relative;flex:none}
 .ibtn .dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid #fff}
 .ibtn.spinning svg{animation:sp .8s linear infinite}
-main{padding:4px 0 110px}
+main.wrap{padding:4px 16px calc(124px + env(safe-area-inset-bottom))}
 
 /* ============ CARDS ============ */
 .card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);padding:18px;margin-bottom:14px}
@@ -465,7 +465,7 @@ nav.tabs .b{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height
       <div class="sec-h" id="sec-pol"><h2>Policies</h2><span class="small muted" id="pol-dept"></span></div>
       <div id="pol-list"></div>
       <button class="btn ghost" style="margin-top:18px" onclick="doLogout()"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
-      <p class="foot">Diametric Builds · Attendance v8.2</p>
+      <p class="foot">Diametric Builds · Attendance v8.3</p>
     </div>
   </main>
 
