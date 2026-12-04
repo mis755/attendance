@@ -3,392 +3,522 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1f36">
+<meta name="theme-color" content="#0b1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Diametric Attendance</title>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
-<link rel="dns-prefetch" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0e1f36; --ink2:#1d3352; --muted:#64748b; --line:#e5e9f0; --bg:#f3f5f9; --card:#fff;
-  --gold:#b8893b; --gold-soft:#f6efe2;
-  --ok:#15803d; --ok-soft:#e7f6ec; --warn:#b45309; --warn-soft:#fdf3e1;
-  --bad:#c0262d; --bad-soft:#fdeceb; --info:#1d4ed8; --info-soft:#e8efff;
-  --leave:#7c3aed; --leave-soft:#f1eaff; --hol:#0f766e; --hol-soft:#e2f5f2;
-  --r:16px; --sh:0 1px 2px rgba(14,31,54,.06),0 6px 18px rgba(14,31,54,.06);
+  --navy:#0b1a2e; --navy2:#13294a; --navy3:#1e3a64;
+  --ink:#0f172a; --ink2:#334155; --muted:#64748b; --faint:#94a3b8;
+  --line:#e8ecf2; --bg:#f5f7fb; --card:#fff;
+  --gold:#c19a52; --gold2:#a87f38; --gold-soft:#faf4e8;
+  --green:#16a34a; --green-soft:#ecfdf3; --amber:#d97706; --amber-soft:#fff7e6;
+  --red:#dc2626; --red-soft:#fef2f2; --violet:#7c3aed; --violet-soft:#f3eeff; --teal:#0d9488; --teal-soft:#e8faf7;
+  --r:20px; --r2:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);
-  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
 .hide{display:none!important}
-.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
 
-/* ---------- login ---------- */
-#v-login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
-  background:linear-gradient(160deg,#0e1f36 0%,#1d3352 60%,#2a4468 100%);padding:28px 18px}
-.brand{display:flex;align-items:center;gap:12px;color:#fff;margin:0 auto 26px;max-width:420px;width:100%}
-.logo{width:44px;height:44px;border-radius:12px;background:var(--gold);display:grid;place-items:center;
-  font-weight:800;color:#fff;font-size:20px;letter-spacing:.5px}
-.brand b{display:block;font-size:18px;letter-spacing:.3px}
-.brand span{font-size:13px;color:#b9c6d8}
-.login-card{background:#fff;border-radius:20px;padding:24px 20px;max-width:420px;width:100%;margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.login-card h1{margin:0 0 4px;font-size:21px}
-.login-card p{margin:0 0 18px;color:var(--muted);font-size:14px}
-label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px}
-.in{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none}
-.in:focus{border-color:var(--ink2)}
-textarea.in{min-height:84px;resize:vertical}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;
-  padding:13px 16px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;width:100%}
-.btn:disabled{opacity:.55;cursor:default}
-.btn.gold{background:var(--gold)}
-.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
-.btn.sm{width:auto;padding:8px 12px;font-size:13px;border-radius:10px}
-.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+/* ============ LOGIN ============ */
+#v-login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--navy);color:#fff;position:relative;overflow:hidden}
+#v-login:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;right:-220px;top:-200px;background:radial-gradient(circle,rgba(193,154,82,.28),transparent 65%)}
+#v-login:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;left:-200px;bottom:120px;background:radial-gradient(circle,rgba(30,58,100,.9),transparent 70%)}
+.lg-top{position:relative;z-index:1;padding:56px 24px 28px;max-width:480px;margin:0 auto;width:100%}
+.mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#d8b46e,var(--gold2));display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;box-shadow:0 8px 24px rgba(193,154,82,.35)}
+.lg-top h1{font-size:28px;line-height:1.2;margin:28px 0 8px;font-weight:800;letter-spacing:-.4px}
+.lg-top p{margin:0;color:#a9b6c9;font-size:15px}
+.lg-sheet{position:relative;z-index:1;flex:1;background:#fff;color:var(--ink);border-radius:28px 28px 0 0;padding:28px 24px calc(28px + env(safe-area-inset-bottom))}
+.lg-sheet .inner{max-width:432px;margin:0 auto}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:8px}
+.ctl{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.ctl:focus-within{border-color:var(--navy3);box-shadow:0 0 0 4px rgba(30,58,100,.08)}
+.ctl svg{color:var(--faint)}
+.ctl input,.ctl select{flex:1;border:0;outline:0;padding:14px 0;background:transparent;min-width:0}
+.ctl button{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;padding:6px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:15px 18px;font-weight:700;font-size:15.5px;background:var(--navy);color:#fff;transition:transform .1s,opacity .15s}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.55}
+.btn.gold{background:linear-gradient(135deg,#d2ad66,var(--gold2));color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{width:auto;padding:9px 14px;font-size:13.5px;border-radius:11px}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.msg{display:none;margin-top:12px;padding:11px 13px;border-radius:12px;font-size:14px}
-.msg.show{display:block}
-.msg.ok{background:var(--ok-soft);color:var(--ok)} .msg.err{background:var(--bad-soft);color:var(--bad)}
-.msg.info{background:var(--info-soft);color:var(--info)} .msg.warn{background:var(--warn-soft);color:var(--warn)}
-.msg b{display:block;margin-top:3px}
+.note{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.45}
+.note.show{display:block}
+.note.ok{background:var(--green-soft);color:#15803d} .note.err{background:var(--red-soft);color:#b91c1c}
+.note.info{background:#eff4ff;color:#1d4ed8} .note.warn{background:var(--amber-soft);color:#b45309}
+.note b{display:block;margin-top:2px;font-weight:600}
+.lg-foot{text-align:center;color:var(--faint);font-size:12.5px;margin-top:22px}
 
-/* ---------- app shell ---------- */
-header.top{background:var(--ink);color:#fff;padding:14px 0 54px;position:relative}
-.top .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.top .who b{display:block;font-size:17px}
-.top .who span{font-size:12.5px;color:#b9c6d8}
-.icon{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600;cursor:pointer}
-main{margin-top:-42px;padding-bottom:96px}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
-.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
-.sub{color:var(--muted);font-size:13px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#eef2f7;color:var(--ink2)}
-.pill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-.s-PRESENT{background:var(--ok-soft);color:var(--ok)} .s-LATE{background:var(--warn-soft);color:var(--warn)}
-.s-HALFDAY{background:var(--warn-soft);color:var(--warn)} .s-ABSENT,.s-UNPAIDLEAVE,.s-LOCATIONFAILED,.s-Rejected{background:var(--bad-soft);color:var(--bad)}
-.s-LEAVE{background:var(--leave-soft);color:var(--leave)} .s-HOLIDAY{background:var(--hol-soft);color:var(--hol)}
-.s-Approved{background:var(--ok-soft);color:var(--ok)} .s-Pending{background:var(--warn-soft);color:var(--warn)}
-.s-Cancelled,.s-NONE{background:#eef2f7;color:var(--muted)}
+/* ============ APP BAR ============ */
+.bar{position:sticky;top:0;z-index:20;background:rgba(245,247,251,.86);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#d8b46e,var(--gold2));color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;letter-spacing:.3px}
+.bar .who{flex:1;min-width:0}
+.bar .who span{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.bar .who b{display:block;font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.ibtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink2);position:relative;flex:none}
+.ibtn .dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.ibtn.spinning svg{animation:sp .8s linear infinite}
+main{padding:4px 0 110px}
 
-/* punch */
-.clock{display:flex;justify-content:space-between;align-items:flex-end}
-.clock .t{font-size:34px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1}
-.clock .d{color:var(--muted);font-size:13px;margin-top:6px}
-.punch{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
-.pbtn{width:168px;height:168px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-weight:800;font-size:17px;letter-spacing:.8px;
-  background:radial-gradient(circle at 30% 25%,#2c4d7a,#0e1f36);box-shadow:0 10px 30px rgba(14,31,54,.35),inset 0 -6px 14px rgba(0,0,0,.25);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:14px 0 10px;transition:transform .12s}
-.pbtn:active{transform:scale(.97)}
-.pbtn.out{background:radial-gradient(circle at 30% 25%,#d6a95c,#a3742c)}
-.pbtn:disabled{background:#cbd3de;box-shadow:none;cursor:default}
-.pbtn svg{width:34px;height:34px}
-.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:6px}
-.times div{background:var(--bg);border-radius:12px;padding:10px 8px;text-align:center}
-.times span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
-.times b{font-size:16px;font-variant-numeric:tabular-nums}
-.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+/* ============ CARDS ============ */
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);padding:18px;margin-bottom:14px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 10px}
+.sec-h h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.2px}
+.sec-h a{font-size:13.5px;font-weight:600;color:var(--gold2);text-decoration:none}
+.muted{color:var(--muted)} .small{font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#f1f5f9;color:var(--ink2);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-PRESENT,.st-Approved{background:var(--green-soft);color:#15803d} .st-LATE,.st-HALFDAY,.st-Pending{background:var(--amber-soft);color:#b45309}
+.st-ABSENT,.st-UNPAIDLEAVE,.st-LOCATIONFAILED,.st-Rejected{background:var(--red-soft);color:#b91c1c}
+.st-LEAVE{background:var(--violet-soft);color:var(--violet)} .st-HOLIDAY{background:var(--teal-soft);color:var(--teal)}
+.st-NONE,.st-Cancelled{background:#f1f5f9;color:var(--muted)}
 
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.stat{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center}
-.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
-.meter{height:9px;background:#eef2f7;border-radius:99px;overflow:hidden;margin:8px 0 6px}
-.meter i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
-.meter.warn i{background:var(--warn)} .meter.bad i{background:var(--bad)}
-.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.kv:last-child{border-bottom:0}
-.kv span{color:var(--muted)}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 20px 18px;color:#fff;background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 55%,var(--navy3) 100%);box-shadow:0 18px 40px -18px rgba(11,26,46,.55);margin-bottom:14px}
+.hero:before{content:"";position:absolute;right:-90px;top:-110px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(193,154,82,.32),transparent 65%)}
+.hero > *{position:relative}
+.hero .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hero .date{font-size:13px;color:#a9b6c9;font-weight:500}
+.hero .clock{font-size:40px;font-weight:800;letter-spacing:-1.2px;line-height:1.05;margin-top:2px}
+.hero .clock small{font-size:16px;font-weight:600;letter-spacing:0;margin-left:4px;color:#cbd5e1}
+.hchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:600;white-space:nowrap}
+.hchip i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.2)}
+.hchip.warn i{background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.2)} .hchip.off i{background:#94a3b8;box-shadow:none} .hchip.bad i{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.2)}
+.shift{margin:20px 0 6px}
+.track{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.12)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#e6c27d,var(--gold));transition:width .4s}
+.track .now{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.track .tick{position:absolute;top:-3px;width:2px;height:14px;background:rgba(255,255,255,.45);border-radius:2px}
+.shift .lbl{display:flex;justify-content:space-between;font-size:11.5px;color:#a9b6c9;margin-top:9px;font-weight:500}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px}
+.hstats div{padding:12px 6px;text-align:center}
+.hstats div+div{border-left:1px solid rgba(255,255,255,.1)}
+.hstats span{display:block;font-size:11px;color:#a9b6c9;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.hstats b{display:block;font-size:17px;font-weight:700;margin-top:2px}
+.punch{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:16px;font-weight:700;font-size:16px;letter-spacing:.1px;background:linear-gradient(135deg,#e1bc77,var(--gold2));color:#fff;box-shadow:0 10px 24px -10px rgba(193,154,82,.8)}
+.punch.out{background:#fff;color:var(--navy);box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
+.punch:disabled{background:rgba(255,255,255,.1);color:#cbd5e1;box-shadow:none;border:1px solid rgba(255,255,255,.12)}
+.punch:active:not(:disabled){transform:scale(.985)}
+.hfoot{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:12.5px;color:#a9b6c9;flex-wrap:wrap}
+.hfoot span{display:inline-flex;align-items:center;gap:5px}
+.hfoot svg.i{width:15px;height:15px}
 
-/* timeline */
-.tl{list-style:none;margin:0;padding:0}
-.tl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.tl li:last-child{border-bottom:0}
-.tl .dt{width:44px;text-align:center;flex:none}
-.tl .dt b{display:block;font-size:17px;line-height:1.1}
-.tl .dt span{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.tl .mid{flex:1;font-size:13.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+/* banner */
+.banner{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:var(--amber-soft);color:#92400e;font-size:13.5px;font-weight:500;margin-bottom:14px;border:1px solid #fde7b0}
+.banner svg.i{color:var(--amber)}
+.banner b{font-weight:700}
 
-/* holidays / lists */
-.hol{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.hol:last-child{border-bottom:0}
-.hd{width:46px;height:50px;border-radius:12px;background:var(--gold-soft);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
-.hd b{font-size:18px;line-height:1} .hd span{font-size:10px;font-weight:800}
-.hol .ht{flex:1} .hol .ht b{display:block;font-size:14.5px}
-.item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.item .top2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid2>div{min-width:0} input[type=date].in{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:48px}
-.chk{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:10px;font-size:14px}
-.chk input{width:18px;height:18px}
-.bal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.bal div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
-.bal b{display:block;font-size:20px} .bal span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
-.bal .main{background:var(--ink);color:#fff} .bal .main span{color:#b9c6d8}
-.counts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+/* month overview */
+.ov{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .c b{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.ring .c span{font-size:11px;color:var(--muted);font-weight:600;margin-top:3px}
+.ovg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.ovg div{display:flex;align-items:center;gap:9px}
+.ovg .sq{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ovg .sq svg.i{width:17px;height:17px}
+.ovg b{display:block;font-size:17px;font-weight:700;line-height:1.1}
+.ovg span{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.g-green{background:var(--green-soft);color:var(--green)} .g-amber{background:var(--amber-soft);color:var(--amber)} .g-red{background:var(--red-soft);color:var(--red)} .g-violet{background:var(--violet-soft);color:var(--violet)} .g-teal{background:var(--teal-soft);color:var(--teal)} .g-gold{background:var(--gold-soft);color:var(--gold2)} .g-navy{background:#eef2f8;color:var(--navy3)}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.lm{display:flex;align-items:center;gap:12px}
+.lm .dots{display:flex;gap:6px}
+.lm .dots i{width:22px;height:8px;border-radius:99px;background:#e2e8f0}
+.lm .dots i.on{background:var(--amber)} .lm .dots i.over{background:var(--red)}
+.lm .t{flex:1;font-size:13.5px}
+.lm .t b{font-weight:600}
 
-/* slip */
-.slip{border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.slip .sh{background:var(--ink);color:#fff;padding:14px}
-.slip .sh b{display:block;font-size:16px} .slip .sh span{font-size:12.5px;color:#b9c6d8}
-.slip .sec{padding:4px 14px}
-.slip .sect{background:var(--bg);padding:8px 14px;font-size:11px;font-weight:800;letter-spacing:.7px;color:var(--muted)}
-.slip .net{display:flex;justify-content:space-between;align-items:center;background:var(--gold-soft);padding:14px;font-weight:800}
-.slip .net b{font-size:20px;color:var(--ink)}
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 9px;border-radius:14px;font-size:11.5px;color:var(--muted);font-weight:600}
+.day b{font-size:16px;color:var(--ink);font-weight:700}
+.day i{width:8px;height:8px;border-radius:50%;background:#e2e8f0}
+.day.today{background:var(--navy);color:#a9b6c9} .day.today b{color:#fff}
+.day.fut{opacity:.45}
+.d-P{background:var(--green)!important} .d-L{background:var(--amber)!important} .d-A{background:var(--red)!important} .d-V{background:var(--violet)!important} .d-H{background:var(--teal)!important}
+.legend{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%}
+
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qa button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink2)}
+.qa .sq{width:40px;height:40px;border-radius:13px;display:grid;place-items:center}
+.qa button:active{background:#f8fafc}
+
+/* activity list */
+.list{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0}
+.row+.row{border-top:1px solid var(--line)}
+.dbox{width:46px;height:50px;border-radius:13px;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.dbox b{font-size:17px;font-weight:700;line-height:1.05}
+.dbox span{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.dbox.gold{background:var(--gold-soft);color:var(--gold2)} .dbox.gold span{color:var(--gold2)}
+.row .mid{flex:1;min-width:0}
+.row .mid b{display:block;font-size:14.5px;font-weight:600}
+.row .mid span{display:block;font-size:12.5px;color:var(--muted)}
+.tline{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.tline svg.i{width:14px;height:14px;color:var(--faint)}
+.empty{padding:18px 0;text-align:center;color:var(--muted);font-size:14px}
+
+/* leave */
+.bal{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px}
+.bal div{border-radius:16px;padding:14px 12px;background:#f8fafc;border:1px solid var(--line)}
+.bal div.main{background:linear-gradient(150deg,var(--navy),var(--navy3));border:0;color:#fff}
+.bal b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.bal span{font-size:12px;font-weight:600;color:var(--muted)}
+.bal .main span{color:#a9b6c9}
+.prog{height:8px;border-radius:99px;background:#eef2f7;overflow:hidden;margin:16px 0 8px}
+.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,var(--violet))}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:14px}
+.kv+.kv{border-top:1px solid var(--line)}
+.kv span{color:var(--muted)} .kv b{font-weight:600}
+.seg{display:flex;background:#eef2f7;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>div{min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:50px}
+textarea.ta{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:90px;resize:vertical;outline:0}
+textarea.ta:focus{border-color:var(--navy3);box-shadow:0 0 0 4px rgba(30,58,100,.08)}
+.check{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:16px;font-size:14px;font-weight:500}
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--navy3)}
+.sw input:checked+span:before{transform:translateX(18px)}
+.lv{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.lv .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lv .h b{font-weight:700}
+.lv .d{font-size:13px;color:var(--muted);margin-top:4px}
+.lv .r{font-size:14px;margin-top:8px}
+.lv .a{font-size:13px;color:var(--ink2);margin-top:8px;padding:8px 10px;background:#f8fafc;border-radius:10px}
+
+/* payslip */
+.months{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
+.months button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-size:13.5px;font-weight:600;white-space:nowrap;color:var(--ink2)}
+.months button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.payhero{border-radius:22px;padding:20px;color:#fff;background:linear-gradient(150deg,var(--navy),var(--navy3));position:relative;overflow:hidden;margin-bottom:14px}
+.payhero:before{content:"";position:absolute;right:-80px;bottom:-120px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(193,154,82,.3),transparent 65%)}
+.payhero > *{position:relative}
+.payhero span{font-size:13px;color:#a9b6c9;font-weight:500}
+.payhero .net{font-size:34px;font-weight:800;letter-spacing:-1px;margin:4px 0 2px}
+.payhero .row2{display:flex;gap:18px;margin-top:14px;font-size:13px;color:#cbd5e1}
+.payhero .row2 b{display:block;color:#fff;font-size:15px}
+.ptag{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:99px;background:rgba(251,191,36,.18);color:#fcd34d;font-size:11px;font-weight:700;vertical-align:middle}
+.ln{display:flex;justify-content:space-between;padding:10px 0;font-size:14px}
+.ln+.ln{border-top:1px dashed var(--line)}
+.ln span{color:var(--ink2)} .ln b{font-weight:600}
+.ln.tot{border-top:1px solid var(--line)!important;font-weight:700} .ln.tot span{color:var(--ink);font-weight:700}
+.att6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.att6 div{background:#f8fafc;border-radius:12px;padding:10px;text-align:center}
+.att6 b{display:block;font-size:17px;font-weight:700} .att6 span{font-size:11.5px;color:var(--muted);font-weight:500}
+
+/* profile */
+.prof{display:flex;align-items:center;gap:14px}
+.prof .av{width:58px;height:58px;font-size:20px}
+.prof b{display:block;font-size:18px;font-weight:700}
+.prof span{color:var(--muted);font-size:13.5px}
+details.pol{border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:8px;background:#fff}
+details.pol summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:13px 0;font-weight:600;font-size:14.5px;cursor:pointer}
+details.pol summary::-webkit-details-marker{display:none}
+details.pol summary svg{transition:transform .2s;color:var(--faint)}
+details.pol[open] summary svg{transform:rotate(180deg)}
+details.pol p{margin:0 0 13px;color:var(--ink2);font-size:14px;white-space:pre-line}
 
 /* nav */
-nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
-  padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:20}
-nav.bottom .in2{display:flex;max-width:520px;width:100%}
-nav.bottom button{flex:1;border:0;background:none;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;
-  font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
-nav.bottom svg{width:22px;height:22px}
-nav.bottom button.on{color:var(--ink)}
-nav.bottom button.on svg{color:var(--gold)}
-.badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:1px 6px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+nav.tabs .in{pointer-events:auto;max-width:456px;margin:0 auto;display:flex;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 12px 30px -12px rgba(15,23,42,.25)}
+nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:16px;font-size:11.5px;font-weight:600;color:var(--faint);position:relative}
+nav.tabs button.on{color:var(--navy);background:#f1f4f9}
+nav.tabs button.on svg.i{color:var(--gold2)}
+nav.tabs .b{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
 
 /* overlays */
-#busy{position:fixed;inset:0;background:rgba(14,31,54,.45);display:none;align-items:center;justify-content:center;z-index:50}
+#busy{position:fixed;inset:0;z-index:80;background:rgba(11,26,46,.4);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:20px}
 #busy.on{display:flex}
-#busy .bx{background:#fff;border-radius:16px;padding:18px 22px;display:flex;gap:12px;align-items:center;font-weight:600}
-#busy .spin{border-color:#d7dee8;border-top-color:var(--ink)}
-#cam{position:fixed;inset:0;background:#000;z-index:60;display:none;flex-direction:column}
+#busy .bx{background:#fff;border-radius:18px;padding:18px 22px;display:flex;gap:14px;align-items:center;font-weight:600;font-size:14.5px;box-shadow:0 20px 40px -12px rgba(0,0,0,.3)}
+#busy .spin{border-color:#e2e8f0;border-top-color:var(--navy)}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;z-index:90;background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:500;max-width:calc(100vw - 32px);transition:.25s;pointer-events:none;display:flex;gap:10px;align-items:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok svg{color:#4ade80} #toast.err svg{color:#f87171}
+#cam{position:fixed;inset:0;background:#000;z-index:70;display:none;flex-direction:column}
 #cam.on{display:flex}
-#cam video,#cam canvas{flex:1;width:100%;object-fit:cover;background:#000;transform:scaleX(-1)}
-#cam canvas{transform:none}
-#cam .bar{padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;background:#000}
-#cam .hint{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
-.shoot{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);margin:0 auto;cursor:pointer}
-#offline{position:fixed;top:0;left:0;right:0;background:var(--bad);color:#fff;text-align:center;font-size:13px;padding:6px;z-index:70;display:none}
+#cam .vw{flex:1;position:relative;overflow:hidden}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam video{transform:scaleX(-1)}
+#cam .oval{position:absolute;left:50%;top:44%;width:62vw;max-width:280px;aspect-ratio:3/4;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+#cam .hint{position:absolute;top:calc(20px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;font-weight:600;font-size:15px}
+#cam .hint span{display:block;font-weight:400;font-size:13px;color:#cbd5e1;margin-top:3px}
+#cam .ctrl{display:flex;align-items:center;justify-content:space-between;padding:22px 26px calc(22px + env(safe-area-inset-bottom));background:#000}
+#cam .ctrl .txt{border:0;background:none;color:#fff;font-weight:600;font-size:15px;width:72px}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:none;padding:4px}
+.shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff}
+.shutter:active i{transform:scale(.92)}
+#offline{position:fixed;top:0;left:0;right:0;z-index:95;background:var(--red);color:#fff;text-align:center;font-size:13px;font-weight:600;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;display:none}
 #offline.on{display:block}
-.sk{color:transparent!important;background:linear-gradient(90deg,#eef2f7,#f7f9fc,#eef2f7);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px}
-@keyframes sh{to{background-position:-200% 0}}
-.foot{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 0}
-@media print{body *{visibility:hidden} #slip, #slip *{visibility:visible} #slip{position:absolute;left:0;top:0;width:100%}}
+.sk{color:transparent!important;background:linear-gradient(90deg,#eef2f7,#f8fafc,#eef2f7)!important;background-size:200% 100%!important;animation:shim 1.2s infinite;border-radius:8px}
+.hero .sk{background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.16),rgba(255,255,255,.08))!important;background-size:200% 100%!important}
+@keyframes shim{to{background-position:-200% 0}}
+.foot{text-align:center;color:var(--faint);font-size:12px;margin-top:16px}
+@media print{body *{visibility:hidden} #slip-area,#slip-area *{visibility:visible} #slip-area{position:absolute;left:0;top:0;width:100%}}
 </style>
 </head>
 <body>
-<div id="offline">You are offline — check your internet connection.</div>
+<div id="offline">You’re offline — reconnect to mark attendance</div>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2.5h6L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M19 3l3 3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 13.5L3 11l1.5-2 8 1 4-5c1-1.2 3-1.5 3.5-1s.2 2.5-1 3.5l-5 4 1 8-2 1.5-2.5-7.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></symbol>
+</svg>
 
 <!-- ================= LOGIN ================= -->
 <section id="v-login">
-  <div class="brand"><div class="logo">D</div><div><b>Diametric Builds</b><span>Attendance &amp; Payroll</span></div></div>
-  <div class="login-card">
-    <h1>Sign in</h1>
-    <p>Use your Employee ID and PIN.</p>
-    <label class="f" for="in-id">Employee ID</label>
-    <input id="in-id" class="in" autocomplete="username" autocapitalize="characters" placeholder="e.g. E007">
-    <label class="f" for="in-pw">PIN / Password</label>
-    <input id="in-pw" class="in" type="password" autocomplete="current-password" placeholder="••••">
-    <button id="btn-login" class="btn" style="margin-top:18px" onclick="doLogin()"><span id="btn-login-text">Sign in</span></button>
-    <div id="login-msg" class="msg"></div>
+  <div class="lg-top">
+    <div class="mark">D</div>
+    <h1>Welcome back</h1>
+    <p>Diametric Builds · Attendance &amp; Payroll</p>
   </div>
+  <div class="lg-sheet"><div class="inner">
+    <div class="field"><label for="in-id">Employee ID</label>
+      <div class="ctl"><svg class="i"><use href="#i-user"/></svg><input id="in-id" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="e.g. E007"></div></div>
+    <div class="field"><label for="in-pw">PIN</label>
+      <div class="ctl"><svg class="i"><use href="#i-lock"/></svg><input id="in-pw" type="password" autocomplete="current-password" inputmode="numeric" placeholder="Enter your PIN"><button type="button" onclick="togglePin()" id="pin-eye">Show</button></div></div>
+    <button id="btn-login" class="btn" onclick="doLogin()">Sign in</button>
+    <div id="login-msg" class="note"></div>
+    <div class="lg-foot">Forgot your PIN? Ask the MIS team to reset it.</div>
+  </div></div>
 </section>
 
 <!-- ================= APP ================= -->
 <section id="v-app" class="hide">
-  <header class="top"><div class="wrap row">
-    <div class="who"><b id="h-name">Hello</b><span id="h-meta">—</span></div>
-    <button class="icon" onclick="refresh()" title="Refresh">↻ Refresh</button>
+  <header class="bar"><div class="wrap">
+    <div class="av" id="h-av">··</div>
+    <div class="who"><span id="h-greet">Hello</span><b id="h-name">—</b></div>
+    <button class="ibtn" onclick="go('leave')" aria-label="Leave requests"><svg class="i"><use href="#i-bell"/></svg><span class="dot hide" id="h-dot"></span></button>
+    <button class="ibtn" id="h-ref" onclick="refresh()" aria-label="Refresh"><svg class="i"><use href="#i-refresh"/></svg></button>
   </div></header>
 
   <main class="wrap">
-    <!-- HOME -->
+    <!-- ===== HOME ===== -->
     <div id="tab-home">
-      <div class="card">
-        <div class="clock">
-          <div><div class="t" id="c-time">--:--</div><div class="d" id="c-date">—</div></div>
-          <span class="pill" id="c-day">—</span>
+      <div class="hero">
+        <div class="top">
+          <div><div class="date" id="c-date">—</div><div class="clock num" id="c-time">--:--</div></div>
+          <span class="hchip" id="t-chip"><i></i><span id="t-status">Not checked in</span></span>
         </div>
-        <div class="sub" style="margin-top:8px" id="c-shift">—</div>
-        <div class="punch">
-          <button class="pbtn" id="btn-punch" onclick="startPunch()" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg>
-            <span id="btn-punch-text">CHECK IN</span>
-          </button>
-          <span class="pill s-NONE" id="t-status">NOT MARKED</span>
-          <div class="times">
-            <div><span>In</span><b id="t-in">--</b></div>
-            <div><span>Out</span><b id="t-out">--</b></div>
-            <div><span>Worked</span><b id="t-worked">--</b></div>
+        <div class="shift">
+          <div class="track"><div class="fill" id="sh-fill" style="width:0"></div><div class="tick hide" id="sh-in"></div><div class="now" id="sh-now" style="left:0"></div></div>
+          <div class="lbl"><span id="sh-start">Shift starts --:--</span><span id="sh-late">Late after --:--</span><span id="sh-end">Ends --:--</span></div>
+        </div>
+        <div class="hstats">
+          <div><span>Check in</span><b class="num" id="t-in">—</b></div>
+          <div><span>Check out</span><b class="num" id="t-out">—</b></div>
+          <div><span>Worked</span><b class="num" id="t-worked">—</b></div>
+        </div>
+        <button class="punch" id="btn-punch" onclick="startPunch()" disabled><svg class="i"><use href="#i-in"/></svg><span id="btn-punch-text">Check in</span></button>
+        <div class="hfoot"><span id="f-site"><svg class="i"><use href="#i-pin"/></svg><span>—</span></span><span><svg class="i"><use href="#i-camera"/></svg>Selfie + location</span></div>
+      </div>
+      <div id="home-msg" class="note" style="margin:-4px 0 14px"></div>
+
+      <div class="banner hide" id="pend-banner"><svg class="i"><use href="#i-info"/></svg><div id="pend-text"></div></div>
+
+      <div class="card">
+        <div class="ov">
+          <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#eef2f7" stroke-width="10" fill="none"/><circle id="ring-arc" cx="50" cy="50" r="42" stroke="url(#rg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" style="transition:stroke-dashoffset .6s"/><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs></svg>
+            <div class="c"><b class="num" id="m-pct">–</b><span id="m-pct-s">this month</span></div></div>
+          <div class="ovg">
+            <div><div class="sq g-green"><svg class="i"><use href="#i-check"/></svg></div><div><b class="num" id="m-present">–</b><span>Present</span></div></div>
+            <div><div class="sq g-amber"><svg class="i"><use href="#i-alarm"/></svg></div><div><b class="num" id="m-late">–</b><span>Late</span></div></div>
+            <div><div class="sq g-red"><svg class="i"><use href="#i-x"/></svg></div><div><b class="num" id="m-absent">–</b><span>Absent</span></div></div>
+            <div><div class="sq g-violet"><svg class="i"><use href="#i-plane"/></svg></div><div><b class="num" id="m-bal">–</b><span>Leave left</span></div></div>
           </div>
-          <div class="chips" id="t-chips"></div>
         </div>
-        <div id="home-msg" class="msg"></div>
+        <div class="divider"></div>
+        <div class="lm"><div class="dots" id="lm-dots"></div><div class="t" id="lm-note">—</div></div>
       </div>
 
-      <div id="pend-banner" class="msg warn hide" style="display:block;margin:0 0 12px"></div>
-
-      <div class="card">
-        <h3>This month</h3>
-        <div class="stats">
-          <div class="stat"><b id="m-present">-</b><span>Present</span></div>
-          <div class="stat"><b id="m-late">-</b><span>Late</span></div>
-          <div class="stat"><b id="m-absent">-</b><span>Absent</span></div>
-          <div class="stat"><b id="m-bal">-</b><span>Leave left</span></div>
-        </div>
-        <div style="margin-top:14px">
-          <div style="display:flex;justify-content:space-between;font-size:13.5px"><b>Late marks</b><span id="lm-count" class="sub">-</span></div>
-          <div class="meter" id="lm-meter"><i style="width:0"></i></div>
-          <div class="sub" id="lm-note">—</div>
-        </div>
+      <div class="sec-h"><h2>This week</h2><span class="small muted" id="wk-range"></span></div>
+      <div class="card" style="padding:14px">
+        <div class="week" id="week"></div>
+        <div class="legend"><span><i style="background:var(--green)"></i>Present</span><span><i style="background:var(--amber)"></i>Late</span><span><i style="background:var(--red)"></i>Absent</span><span><i style="background:var(--violet)"></i>Leave</span><span><i style="background:var(--teal)"></i>Holiday</span></div>
       </div>
 
-      <div class="card hide" id="cl-card">
-        <h3>Leave this year</h3>
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:22px" id="cl-val">-</b><span class="sub" id="cl-now">-</span></div>
-        <div class="meter"><i id="cl-bar" style="width:0;background:var(--leave)"></i></div>
-        <div class="sub" id="cl-note">—</div>
+      <div class="sec-h"><h2>Quick actions</h2></div>
+      <div class="qa">
+        <button onclick="go('leave')"><span class="sq g-violet"><svg class="i"><use href="#i-plane"/></svg></span>Apply leave</button>
+        <button onclick="go('slip')"><span class="sq g-gold"><svg class="i"><use href="#i-wallet"/></svg></span>Pay slip</button>
+        <button onclick="go('more','hol')"><span class="sq g-teal"><svg class="i"><use href="#i-star"/></svg></span>Holidays</button>
+        <button onclick="go('more','pol')"><span class="sq g-navy"><svg class="i"><use href="#i-book"/></svg></span>Policies</button>
       </div>
 
-      <div class="card">
-        <h3>Recent days</h3>
-        <ul class="tl" id="recent"></ul>
-      </div>
+      <div class="sec-h"><h2>Recent activity</h2></div>
+      <div class="card" style="padding:4px 18px"><ul class="list" id="recent"><li class="empty">Loading…</li></ul></div>
 
-      <div class="card">
-        <h3 style="display:flex;justify-content:space-between">Upcoming holidays <a href="#" onclick="go('more');return false" style="color:var(--gold);text-decoration:none;text-transform:none;letter-spacing:0">See all</a></h3>
-        <div id="hol-mini"></div>
-      </div>
-      <p class="foot" id="foot-time">—</p>
+      <div id="next-hol"></div>
+      <p class="foot" id="foot-time"></p>
     </div>
 
-    <!-- LEAVE -->
+    <!-- ===== LEAVE ===== -->
     <div id="tab-leave" class="hide">
+      <div class="sec-h" style="margin-top:8px"><h2>Leave balance</h2><span class="small muted" id="lb-year"></span></div>
       <div class="card">
-        <h3>Leave balance <span class="sub" id="lb-year" style="text-transform:none;letter-spacing:0"></span></h3>
         <div class="bal">
-          <div class="main"><b id="lb-bal">-</b><span>Available</span></div>
-          <div><b id="lb-credit">-</b><span>Credited</span></div>
-          <div><b id="lb-used">-</b><span>Used</span></div>
+          <div class="main"><b class="num" id="lb-bal">–</b><span>Available now</span></div>
+          <div><b class="num" id="lb-credit">–</b><span>Credited</span></div>
+          <div><b class="num" id="lb-used">–</b><span>Used</span></div>
         </div>
-        <div class="kv"><span>Added this month</span><b id="lb-month">-</b></div>
-        <div class="kv"><span>Used this month</span><b id="lb-month-used">-</b></div>
-        <div class="kv" id="lb-left-row"><span>Left for the year</span><b id="lb-left">-</b></div>
-        <div class="kv" id="lb-join-row"><span>Joining date</span><b id="lb-join">-</b></div>
-        <div class="sub" id="lb-note" style="margin-top:8px">—</div>
+        <div id="lb-yearbox"><div class="prog"><i id="lb-prog" style="width:0"></i></div>
+          <div class="small muted" id="lb-left">–</div></div>
+        <div class="divider"></div>
+        <div class="kv"><span>Credited this month</span><b id="lb-month">–</b></div>
+        <div class="kv"><span>Used this month</span><b id="lb-month-used">–</b></div>
+        <div class="kv" id="lb-join-row"><span>Joining date</span><b id="lb-join">–</b></div>
+        <div class="small muted" style="margin-top:10px" id="lb-note"></div>
       </div>
 
+      <div class="sec-h"><h2>Apply for leave</h2></div>
       <div class="card">
-        <h3>Apply for leave</h3>
-        <label class="f" for="lv-type">Leave type</label>
-        <select id="lv-type" class="in" onchange="previewLeave()"></select>
-        <div class="chk" id="lv-half-row"><input type="checkbox" id="lv-half" onchange="onHalfDay()"><label for="lv-half">Half day</label></div>
-        <div class="grid2">
-          <div><label class="f" for="lv-from">From</label><input type="date" id="lv-from" class="in" onchange="previewLeave()"></div>
-          <div><label class="f" for="lv-to">To</label><input type="date" id="lv-to" class="in" onchange="previewLeave()"></div>
+        <div class="field"><label for="lv-type">Leave type</label><div class="ctl"><svg class="i"><use href="#i-plane"/></svg><select id="lv-type" onchange="previewLeave()"></select></div></div>
+        <label class="check" id="lv-half-row"><span>Half day</span><span class="sw"><input type="checkbox" id="lv-half" onchange="onHalfDay()"><span></span></span></label>
+        <div class="two">
+          <div class="field"><label for="lv-from">From</label><div class="ctl"><input type="date" id="lv-from" onchange="previewLeave()"></div></div>
+          <div class="field"><label for="lv-to">To</label><div class="ctl"><input type="date" id="lv-to" onchange="previewLeave()"></div></div>
         </div>
-        <div class="chk"><input type="checkbox" id="lv-emg"><label for="lv-emg">Emergency (informed by phone today)</label></div>
-        <label class="f" for="lv-desc">Reason</label>
-        <textarea id="lv-desc" class="in" placeholder="Short reason for your manager"></textarea>
-        <div id="lv-preview" class="msg"></div>
-        <button class="btn" style="margin-top:12px" onclick="submitLeave()">Submit request</button>
-        <div id="lv-msg" class="msg"></div>
+        <label class="check"><span>Emergency <span class="muted small">(informed by phone)</span></span><span class="sw"><input type="checkbox" id="lv-emg"><span></span></span></label>
+        <div class="field" style="margin-bottom:0"><label for="lv-desc">Reason</label><textarea id="lv-desc" class="ta" placeholder="A short note for your manager"></textarea></div>
+        <div id="lv-preview" class="note"></div>
+        <button class="btn" style="margin-top:16px" onclick="submitLeave()">Submit request</button>
+        <div id="lv-msg" class="note"></div>
       </div>
 
-      <div class="card">
-        <h3>My requests</h3>
-        <div class="counts" id="lv-counts"></div>
-        <div id="lv-list"><div class="sub">Loading…</div></div>
+      <div class="sec-h"><h2>My requests</h2></div>
+      <div class="seg" id="lv-seg" style="margin-bottom:12px">
+        <button data-v="all" class="on">All</button><button data-v="Pending">Pending</button><button data-v="Approved">Approved</button><button data-v="Rejected">Rejected</button>
       </div>
+      <div id="lv-list"><div class="empty">Loading…</div></div>
     </div>
 
-    <!-- PAYSLIP -->
+    <!-- ===== PAY SLIP ===== -->
     <div id="tab-slip" class="hide">
-      <div class="card">
-        <h3>Pay slip</h3>
-        <div style="display:flex;gap:8px">
-          <select id="ps-month" class="in" style="flex:1"></select>
-          <button class="btn sm" onclick="loadSlip()">View</button>
-        </div>
-        <div id="ps-msg" class="msg"></div>
-      </div>
-      <div class="card hide" id="slip-card">
-        <div id="slip"></div>
-        <button class="btn line" style="margin-top:12px" onclick="window.print()">Print / Save as PDF</button>
-      </div>
+      <div class="sec-h" style="margin-top:8px"><h2>Pay slips</h2></div>
+      <div class="months" id="ps-months"></div>
+      <div id="ps-msg" class="note"></div>
+      <div id="slip-area" style="margin-top:12px"></div>
     </div>
 
-    <!-- MORE -->
+    <!-- ===== PROFILE ===== -->
     <div id="tab-more" class="hide">
-      <div class="card">
-        <h3>My profile</h3>
-        <div class="kv"><span>Name</span><b id="p-name">-</b></div>
-        <div class="kv"><span>Employee ID</span><b id="p-id">-</b></div>
-        <div class="kv"><span>Department</span><b id="p-dept">-</b></div>
-        <div class="kv"><span>Work site</span><b id="p-site">-</b></div>
-        <div class="kv"><span>Shift</span><b id="p-shift">-</b></div>
+      <div class="card" style="margin-top:8px">
+        <div class="prof"><div class="av" id="p-av">··</div><div><b id="p-name">—</b><span id="p-sub">—</span></div></div>
+        <div class="divider"></div>
+        <div class="kv"><span>Employee ID</span><b id="p-id">–</b></div>
+        <div class="kv"><span>Department</span><b id="p-dept">–</b></div>
+        <div class="kv"><span>Work location</span><b id="p-site">–</b></div>
+        <div class="kv"><span>Shift</span><b id="p-shift">–</b></div>
       </div>
-      <div class="card"><h3>Holidays</h3><div id="hol-list"></div></div>
-      <div class="card"><h3>Policies <span id="pol-dept" style="text-transform:none;letter-spacing:0"></span></h3><div id="pol-list"></div></div>
-      <button class="btn line" onclick="doLogout()">Sign out</button>
-      <p class="foot">Diametric Builds · Attendance v8</p>
+      <div class="sec-h" id="sec-hol"><h2>Holidays</h2></div>
+      <div class="card" style="padding:4px 18px"><ul class="list" id="hol-list"></ul></div>
+      <div class="sec-h" id="sec-pol"><h2>Policies</h2><span class="small muted" id="pol-dept"></span></div>
+      <div id="pol-list"></div>
+      <button class="btn ghost" style="margin-top:18px" onclick="doLogout()"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
+      <p class="foot">Diametric Builds · Attendance v8.1</p>
     </div>
   </main>
 
-  <nav class="bottom"><div class="in2">
-    <button id="nav-home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
-    <button id="nav-leave" onclick="go('leave')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Leave<span class="badge hide" id="nav-badge">0</span></button>
-    <button id="nav-slip" onclick="go('slip')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Pay slip</button>
-    <button id="nav-more" onclick="go('more')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
+  <nav class="tabs"><div class="in">
+    <button id="nav-home" class="on" onclick="go('home')"><svg class="i"><use href="#i-home"/></svg>Home</button>
+    <button id="nav-leave" onclick="go('leave')"><svg class="i"><use href="#i-cal"/></svg>Leave<span class="b hide" id="nav-badge">0</span></button>
+    <button id="nav-slip" onclick="go('slip')"><svg class="i"><use href="#i-wallet"/></svg>Pay</button>
+    <button id="nav-more" onclick="go('more')"><svg class="i"><use href="#i-person"/></svg>Profile</button>
   </div></nav>
 </section>
 
 <!-- camera -->
 <div id="cam">
-  <div class="hint" id="cam-hint">Keep your face in the frame</div>
-  <video id="cam-video" autoplay playsinline muted></video>
-  <canvas id="cam-canvas" class="hide"></canvas>
-  <div class="bar" id="cam-live">
-    <button class="btn line sm" onclick="closeCamera()" style="background:transparent;color:#fff;border-color:#555">Cancel</button>
-    <button class="shoot" onclick="shoot()" aria-label="Take photo"></button>
-    <span style="width:70px"></span>
+  <div class="vw">
+    <video id="cam-video" autoplay playsinline muted></video>
+    <canvas id="cam-canvas" class="hide"></canvas>
+    <div class="oval" id="cam-oval"></div>
+    <div class="hint"><span id="cam-title" style="font-size:16px;color:#fff;font-weight:700;margin:0">Check-in selfie</span><span>Fit your face inside the oval</span></div>
   </div>
-  <div class="bar hide" id="cam-confirm">
-    <button class="btn line" onclick="retake()" style="background:transparent;color:#fff;border-color:#555">Retake</button>
-    <button class="btn gold" onclick="confirmPhoto()">Use photo</button>
-  </div>
+  <div class="ctrl" id="cam-live"><button class="txt" onclick="closeCamera()">Cancel</button><button class="shutter" onclick="shoot()" aria-label="Take photo"><i></i></button><span style="width:72px"></span></div>
+  <div class="ctrl hide" id="cam-confirm"><button class="txt" onclick="retake()">Retake</button><button class="btn gold sm" style="padding:13px 26px" onclick="confirmPhoto()"><svg class="i"><use href="#i-check"/></svg>Use photo</button></div>
 </div>
 
 <div id="busy"><div class="bx"><div class="spin"></div><span id="busy-text">Working…</span></div></div>
+<div id="toast"><svg class="i"><use href="#i-check"/></svg><span id="toast-t"></span></div>
 
 <script>
 /* ===================================================================
- * Diametric Attendance — employee app (v8 redesign)
- * Talks to the same Apps Script backend as before; every request and
- * field name is unchanged, so no server change is needed.
+ * Diametric Attendance — employee app v8.1
+ * Same Apps Script backend and the same requests as before.
  * =================================================================== */
 var API_URL = 'https://script.google.com/macros/s/AKfycbykfrkZnuE-aYTjv82Bh7f0VeOB4EYmoNykV11uAErVfE870zAWU47xC-XbsYFjjCxJ/exec';
+var S = { token: null, dash: null, leaves: null, photo: null, mode: 'IN', stream: null, pos: null, punching: false, tab: 'home', lvFilter: 'all', slipMonth: null };
 
-var S = { token: null, dash: null, leaves: null, photo: null, mode: 'IN', stream: null, pos: null, punching: false, tab: 'home' };
-
-/* ---------------- API (same safety rules as v7.4) ---------------- */
+/* ---------------- API ---------------- */
 var NO_RETRY = ['checkIn', 'checkOut', 'applyLeave', 'cancelLeave'];
 var _inflight = {};
 function withTimeout(p, ms, ctrl) {
   return new Promise(function (res, rej) {
     var done = false;
-    var t = setTimeout(function () {
-      if (done) return; done = true;
-      if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-      rej(new Error('The server did not respond. Please check your internet and try again.'));
-    }, ms);
-    p.then(function (v) { if (!done) { done = true; clearTimeout(t); res(v); } },
-           function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
+    var t = setTimeout(function () { if (done) return; done = true; if (ctrl) { try { ctrl.abort(); } catch (e) {} } rej(new Error('The server did not respond. Please check your internet and try again.')); }, ms);
+    p.then(function (v) { if (!done) { done = true; clearTimeout(t); res(v); } }, function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
   });
 }
 function api(action, payload) {
   var body = Object.assign({ action: action, token: S.token || '' }, payload || {});
-  var isWrite = NO_RETRY.indexOf(action) !== -1;
-  var maxTries = isWrite ? 1 : 3;
+  var isWrite = NO_RETRY.indexOf(action) !== -1, maxTries = isWrite ? 1 : 3;
   var waitMs = (action === 'checkIn' || action === 'checkOut') ? 90000 : 45000;
   var key = (isWrite ? 'W|' : '') + action + '|' + JSON.stringify(payload || {});
   if (_inflight[key]) return _inflight[key];
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   function attempt(n) {
-    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body), redirect: 'follow', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.text(); })
       .then(function (txt) {
         var r;
@@ -418,263 +548,263 @@ function $(id) { return document.getElementById(id); }
 function show(id) { $(id).classList.remove('hide'); }
 function hide(id) { $(id).classList.add('hide'); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function money(n) { return '₹ ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-function sc(s) { return 's-' + String(s || 'NONE').replace(/\s+/g, ''); }
+function money(n, dec) { n = Number(n || 0); return (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 }); }
+function stc(s) { return 'st-' + String(s || 'NONE').replace(/\s+/g, ''); }
+function nice(s) { s = String(s || ''); return s.charAt(0) + s.slice(1).toLowerCase(); }
 function busy(on, t) { $('busy-text').textContent = t || 'Working…'; $('busy').classList.toggle('on', !!on); }
-function say(id, text, kind, extra) { var el = $(id); el.className = 'msg show ' + (kind || 'ok'); el.innerHTML = esc(text) + (extra ? '<b>' + esc(extra) + '</b>' : ''); }
-function clearMsg(id) { $(id).className = 'msg'; }
-function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-var MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function note(id, text, kind, extra) { var el = $(id); el.className = 'note show ' + (kind || 'ok'); el.innerHTML = esc(text) + (extra ? '<b>' + esc(extra) + '</b>' : ''); }
+function clearNote(id) { $(id).className = 'note'; }
+var _tt;
+function toast(t, kind) { var e = $('toast'); $('toast-t').textContent = t; e.className = 'on ' + (kind || 'ok'); e.querySelector('use').setAttribute('href', kind === 'err' ? '#i-x' : '#i-check'); clearTimeout(_tt); _tt = setTimeout(function () { e.className = ''; }, 3000); }
+function pad(n) { return ('0' + n).slice(-2); }
+function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dkey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-/** "09:12", "9:12 AM", "2026-08-21 08:54" -> minutes of day, or null */
 function toMin(t) {
   var m = String(t || '').match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
   if (!m) return null;
   var h = +m[1], mi = +m[2], ap = (m[3] || '').toUpperCase();
-  if (ap === 'PM' && h < 12) h += 12;
-  if (ap === 'AM' && h === 12) h = 0;
+  if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
   return h * 60 + mi;
 }
-function hm(mins) { if (mins == null || mins < 0) return '--'; return Math.floor(mins / 60) + 'h ' + ('0' + (mins % 60)).slice(-2) + 'm'; }
-function hasTime(v) { return v && v !== '--'; }
+function hm(m) { if (m == null || m < 0) return '—'; return Math.floor(m / 60) + 'h ' + pad(m % 60) + 'm'; }
+function t12(mins) { if (mins == null) return '--:--'; var h = Math.floor(mins / 60), m = mins % 60; return ((h % 12) || 12) + ':' + pad(m) + (h >= 12 ? ' PM' : ' AM'); }
+function has(v) { return v && v !== '--'; }
+function initials(n) { var p = String(n || '').trim().split(/\s+/); return ((p[0] || '')[0] || '').toUpperCase() + ((p[1] || '')[0] || '').toUpperCase(); }
+function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function prettyDate(dk) { var d = new Date(dk + 'T00:00:00'); return isNaN(d) ? dk : DOW[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()]; }
 
 /* ---------------- navigation ---------------- */
-function go(tab) {
-  ['home', 'leave', 'slip', 'more'].forEach(function (t) {
-    $('tab-' + t).classList.toggle('hide', t !== tab);
-    $('nav-' + t).classList.toggle('on', t === tab);
-  });
-  S.tab = tab; window.scrollTo(0, 0);
+function go(tab, anchor) {
+  ['home', 'leave', 'slip', 'more'].forEach(function (t) { $('tab-' + t).classList.toggle('hide', t !== tab); $('nav-' + t).classList.toggle('on', t === tab); });
+  S.tab = tab;
+  if (anchor) setTimeout(function () { var el = $('sec-' + anchor); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+  else window.scrollTo(0, 0);
   if (tab === 'leave') loadLeaves();
   if (tab === 'slip') loadSlipMonths();
 }
-function refresh() { if (S.tab === 'leave') { S.leaves = null; loadLeaves(); } else loadHome(false); }
-
-/* ---------------- live clock ---------------- */
-function tick() {
-  var d = new Date();
-  var h = d.getHours(), m = d.getMinutes(), ap = h >= 12 ? 'PM' : 'AM';
-  $('c-time').textContent = ((h % 12) || 12) + ':' + ('0' + m).slice(-2) + ' ' + ap;
-  $('c-date').textContent = DOW[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()].charAt(0) + MON[d.getMonth()].slice(1).toLowerCase() + ' ' + d.getFullYear();
-  paintWorked();
+function refresh() {
+  var b = $('h-ref'); b.classList.add('spinning');
+  var p = S.tab === 'leave' ? (S.leaves = null, loadLeaves()) : loadHome(true);
+  Promise.resolve(p).then(function () { setTimeout(function () { b.classList.remove('spinning'); }, 300); });
 }
-function paintWorked() {
-  var t = S.dash && S.dash.today;
-  if (!t || !hasTime(t.checkIn)) { $('t-worked').textContent = '--'; return; }
-  var a = toMin(t.checkIn), b = hasTime(t.checkOut) ? toMin(t.checkOut) : (new Date().getHours() * 60 + new Date().getMinutes());
-  $('t-worked').textContent = (a == null || b == null) ? '--' : hm(b - a);
+
+/* ---------------- clock + shift bar ---------------- */
+function tick() {
+  var d = new Date(), h = d.getHours(), m = d.getMinutes();
+  $('c-time').innerHTML = ((h % 12) || 12) + ':' + pad(m) + '<small>' + (h >= 12 ? 'PM' : 'AM') + '</small>';
+  $('c-date').textContent = DOW[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
+  $('h-greet').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  paintLive();
+}
+function paintLive() {
+  var d = S.dash; if (!d) return;
+  var pol = d.policy || {}, t = d.today;
+  var st = toMin(pol.startTime) != null ? toMin(pol.startTime) : 540, en = toMin(pol.endTime) != null ? toMin(pol.endTime) : 1080;
+  var span = Math.max(60, en - st), pct = function (x) { return Math.max(0, Math.min(100, (x - st) / span * 100)); };
+  var inM = t && has(t.checkIn) ? toMin(t.checkIn) : null, outM = t && has(t.checkOut) ? toMin(t.checkOut) : null;
+  var cur = outM != null ? outM : nowMin();
+  $('sh-now').style.left = pct(cur) + '%';
+  $('sh-fill').style.width = (inM != null ? pct(cur) : 0) + '%';
+  if (inM != null) { $('sh-in').classList.remove('hide'); $('sh-in').style.left = pct(inM) + '%'; } else $('sh-in').classList.add('hide');
+  $('t-worked').textContent = inM != null ? hm(cur - inM) : '—';
 }
 
 /* ---------------- login ---------------- */
 var _warmed = false;
 function warmUp() { if (_warmed || !navigator.onLine) return; _warmed = true; api('ping', {}).catch(function () { _warmed = false; }); }
-function loginBusy(on, txt) {
-  var b = $('btn-login'); b.disabled = !!on;
-  b.innerHTML = (on ? '<span class="spin"></span>' : '') + '<span id="btn-login-text">' + esc(txt || (on ? 'Signing in…' : 'Sign in')) + '</span>';
-}
+function togglePin() { var i = $('in-pw'); i.type = i.type === 'password' ? 'text' : 'password'; $('pin-eye').textContent = i.type === 'password' ? 'Show' : 'Hide'; }
+function loginBusy(on, txt) { var b = $('btn-login'); b.disabled = !!on; b.innerHTML = (on ? '<span class="spin"></span>' : '') + esc(txt || (on ? 'Signing in…' : 'Sign in')); }
 async function doLogin() {
   var id = $('in-id').value.trim(), pw = $('in-pw').value;
-  if (!id || !pw) return say('login-msg', 'Enter your Employee ID and PIN.', 'err');
-  if (!navigator.onLine) return say('login-msg', 'No internet connection.', 'err');
+  if (!id || !pw) return note('login-msg', 'Enter your Employee ID and PIN.', 'err');
+  if (!navigator.onLine) return note('login-msg', 'No internet connection.', 'err');
   if ($('btn-login').disabled) return;
-  clearMsg('login-msg'); loginBusy(true);
+  clearNote('login-msg'); loginBusy(true);
   try {
     var d = await api('loginAny', { empId: id, password: pw, noBoot: true });
-    if (d.role === 'Admin') {
-      try { localStorage.setItem('att_admin_token', d.token); } catch (e) {}
-      loginBusy(true, 'Opening admin…'); window.location.href = 'admin-v2.html'; return;
-    }
+    if (d.role === 'Admin') { try { localStorage.setItem('att_admin_token', d.token); } catch (e) {} loginBusy(true, 'Opening admin…'); location.href = 'admin-v2.html'; return; }
     S.token = d.token;
     try { localStorage.setItem('att_token', d.token); localStorage.setItem('att_lastid', id); } catch (e) {}
     loginBusy(false); enterApp();
     if (d.dashboard) { paintHome(d.dashboard); loadHome(true); } else { skeleton(true); await loadHome(true); }
-  } catch (e) { loginBusy(false); say('login-msg', e.message, 'err'); }
+  } catch (e) { loginBusy(false); note('login-msg', e.message, 'err'); }
 }
 function enterApp() { hide('v-login'); show('v-app'); go('home'); }
 function doLogout() {
   api('logout', {}).catch(function () {});
   try { localStorage.removeItem('att_token'); localStorage.removeItem('att_dash'); } catch (e) {}
-  S.token = null; S.dash = null; S.leaves = null; _sig = '';
+  S.token = null; S.dash = null; S.leaves = null; _sig = ''; $('ps-months').innerHTML = ''; $('slip-area').innerHTML = '';
   hide('v-app'); show('v-login'); loginBusy(false);
   try { var last = localStorage.getItem('att_lastid'); if (last) { $('in-id').value = last; $('in-pw').value = ''; } } catch (e) {}
 }
-function skeleton(on) {
-  ['h-name', 'h-meta', 't-in', 't-out', 't-worked', 'm-present', 'm-late', 'm-absent', 'm-bal'].forEach(function (id) { $(id).classList.toggle('sk', !!on); });
-}
+function skeleton(on) { ['h-name', 't-in', 't-out', 't-worked', 'm-present', 'm-late', 'm-absent', 'm-bal', 'm-pct'].forEach(function (id) { $(id).classList.toggle('sk', !!on); }); }
 
 /* ---------------- home ---------------- */
 function loadHome(silent) {
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem('att_dash') || 'null'); } catch (e) {}
   if (cached && !S.dash) { paintHome(cached); silent = true; }
-  if (!silent) busy(true, 'Loading your attendance…'); else $('foot-time').textContent = 'Updating…';
+  if (!silent) busy(true, 'Loading your attendance…');
   return api('myDashboard', {}).then(function (d) {
     busy(false); skeleton(false);
     try { localStorage.setItem('att_dash', JSON.stringify(d)); } catch (e) {}
     paintHome(d);
   }).catch(function (e) {
     busy(false); skeleton(false);
-    if (/session has expired/i.test(e.message)) { doLogout(); say('login-msg', e.message, 'err'); }
-    else say('home-msg', e.message, 'err');
+    if (/session has expired/i.test(e.message)) { doLogout(); note('login-msg', e.message, 'err'); }
+    else toast(e.message, 'err');
   });
 }
-
 var _sig = '';
 function paintHome(d) {
+  if (d && d.serverTime) $('foot-time').textContent = 'Synced with server · ' + d.serverTime;
   var sig = ''; try { sig = JSON.stringify(d, function (k, v) { return k === 'serverTime' ? undefined : v; }); } catch (e) {}
-  if (d && d.serverTime) $('foot-time').textContent = 'Server time: ' + d.serverTime;
   if (sig && sig === _sig) return;
   _sig = sig; S.dash = d;
-  var p = d.profile || {}, pol = d.policy || {};
+  var p = d.profile || {}, pol = d.policy || {}, t = d.today;
 
-  var hr = new Date().getHours();
-  $('h-name').textContent = (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + String(p.name || '').split(' ')[0];
-  $('h-meta').textContent = [p.empId, p.department, p.siteName].filter(Boolean).join(' · ');
-  $('c-shift').textContent = 'Shift ' + (pol.startTime || '--') + ' – ' + (pol.endTime || '--') + '  ·  late after ' + (pol.lateThreshold || '--');
-  var dt = (d.dayType && d.dayType.name) || 'Working day';
-  $('c-day').textContent = dt;
-  $('c-day').className = 'pill ' + (/holiday/i.test(dt) ? 's-HOLIDAY' : /off|saturday/i.test(dt) ? 's-LEAVE' : 's-PRESENT');
+  $('h-av').textContent = initials(p.name) || '··'; $('h-name').textContent = p.name || '—';
+  var site = p.siteName && p.siteName !== p.department ? p.siteName : (p.siteName || 'Your site');
+  $('f-site').lastElementChild.textContent = t && t.distance ? t.distance + ' m from ' + site : site;
 
-  // punch card
-  var t = d.today, btn = $('btn-punch'), txt = $('btn-punch-text');
-  $('t-status').textContent = t ? t.status : 'NOT MARKED';
-  $('t-status').className = 'pill ' + sc(t ? t.status : 'NONE');
-  $('t-in').textContent = t && hasTime(t.checkIn) ? t.checkIn : '--';
-  $('t-out').textContent = t && hasTime(t.checkOut) ? t.checkOut : '--';
-  var chips = [];
-  if (t && t.distance) chips.push('<span class="pill">📍 ' + esc(t.distance) + ' m from site</span>');
-  if (p.siteName) chips.push('<span class="pill">🏗 ' + esc(p.siteName) + '</span>');
-  $('t-chips').innerHTML = chips.join('');
+  // shift labels
+  $('sh-start').textContent = 'Start ' + t12(toMin(pol.startTime));
+  $('sh-late').textContent = 'Late after ' + t12(toMin(pol.lateThreshold));
+  $('sh-end').textContent = 'End ' + t12(toMin(pol.endTime));
+
+  // status chip
+  var dt = (d.dayType && d.dayType.name) || '', chip = $('t-chip'), label, cls = '';
+  if (t && t.status) { label = nice(t.status); cls = /LATE|HALF/.test(t.status) ? 'warn' : /ABSENT|FAILED|UNPAID/.test(t.status) ? 'bad' : /LEAVE|HOLIDAY/.test(t.status) ? 'off' : ''; }
+  else if (/holiday|off|saturday/i.test(dt)) { label = dt; cls = 'off'; }
+  else { label = 'Not checked in'; cls = 'off'; }
+  if (t && has(t.checkIn) && !has(t.checkOut)) label = (t.status && /LATE/.test(t.status) ? 'Late · ' : '') + 'On duty';
+  if (t && has(t.checkOut)) label = 'Day complete';
+  $('t-status').textContent = label; chip.className = 'hchip ' + cls;
+
+  $('t-in').textContent = t && has(t.checkIn) ? t.checkIn : '—';
+  $('t-out').textContent = t && has(t.checkOut) ? t.checkOut : '—';
+
+  // punch button
+  var btn = $('btn-punch'), txt = $('btn-punch-text'), ic = btn.querySelector('use');
   btn.classList.remove('out');
-  if (d.monthLocked) {
-    txt.textContent = 'LOCKED'; btn.disabled = true;
-    say('home-msg', 'Attendance for this month is locked. Please contact the admin.', 'warn');
-  } else if (!t || !hasTime(t.checkIn)) {
-    S.mode = 'IN'; txt.textContent = 'CHECK IN'; btn.disabled = false;
-  } else if (!hasTime(t.checkOut)) {
-    S.mode = 'OUT'; txt.textContent = 'CHECK OUT'; btn.disabled = false; btn.classList.add('out');
-  } else {
-    txt.textContent = 'DONE'; btn.disabled = true;
-  }
-  paintWorked();
+  if (d.monthLocked) { txt.textContent = 'Attendance locked'; ic.setAttribute('href', '#i-lock'); btn.disabled = true; note('home-msg', 'This month’s attendance is locked. Please contact the admin.', 'warn'); }
+  else if (!t || !has(t.checkIn)) { S.mode = 'IN'; txt.textContent = 'Check in'; ic.setAttribute('href', '#i-in'); btn.disabled = false; }
+  else if (!has(t.checkOut)) { S.mode = 'OUT'; txt.textContent = 'Check out'; ic.setAttribute('href', '#i-out'); btn.classList.add('out'); btn.disabled = false; }
+  else { txt.textContent = 'You’re done for today'; ic.setAttribute('href', '#i-check'); btn.disabled = true; }
+  paintLive();
 
-  // month stats
-  var sm = d.summary || {};
-  $('m-present').textContent = sm.present != null ? sm.present : '-';
-  $('m-late').textContent = sm.late != null ? sm.late : '-';
-  $('m-absent').textContent = sm.absent != null ? sm.absent : '-';
-  var lb = d.leaveBalance || {};
-  $('m-bal').textContent = lb.available != null ? Math.max(0, lb.available) : (lb.balance != null ? lb.balance : '-');
+  // month overview
+  var sm = d.summary || {}, lb = d.leaveBalance || {};
+  var wd = Number(sm.workingDays) || 0, pres = Number(sm.present) || 0;
+  var pc = sm.percent != null ? Math.round(sm.percent) : (wd ? Math.round(pres / wd * 100) : null);
+  $('m-pct').textContent = pc != null ? pc + '%' : '–';
+  $('m-pct-s').textContent = wd ? pres + ' of ' + wd + ' days' : 'this month';
+  $('ring-arc').style.strokeDashoffset = 263.9 * (1 - Math.min(100, pc || 0) / 100);
+  $('m-present').textContent = sm.present != null ? sm.present : '–';
+  $('m-late').textContent = sm.late != null ? sm.late : '–';
+  $('m-absent').textContent = sm.absent != null ? sm.absent : '–';
+  $('m-bal').textContent = lb.available != null ? Math.max(0, lb.available) : (lb.balance != null ? lb.balance : '–');
 
-  var lm = d.lateMarks || { count: 0, grace: 3 };
-  var used = Math.min(lm.count, lm.grace || 1);
-  $('lm-count').textContent = lm.count + ' used · ' + lm.grace + ' free';
-  var meter = $('lm-meter');
-  meter.className = 'meter' + (lm.deductible > 0 ? ' bad' : lm.count >= lm.grace ? ' warn' : '');
-  meter.firstElementChild.style.width = Math.min(100, (lm.count / Math.max(1, lm.grace)) * 100) + '%';
-  $('lm-note').textContent = lm.deductible > 0
-    ? lm.deductible + ' late mark(s) beyond the free ' + lm.grace + ' = ' + lm.totalDeductionDays + ' day salary deduction this month.'
-    : (lm.freeLeft != null ? lm.freeLeft : (lm.grace - used)) + ' free late mark(s) left. From mark ' + (lm.grace + 1) + ', each one deducts ' + (lm.deductionDays || 0.5) + ' day.';
-
-  // yearly leave (office)
-  var isOffice = String(p.department || '').trim().toLowerCase() === 'office';
-  $('cl-card').classList.toggle('hide', !isOffice);
-  if (isOffice) {
-    var yMax = Number(lb.yearMax || 24), yLeft = Math.max(0, Math.round(Number(lb.yearLeft != null ? lb.yearLeft : lb.balance || 0) * 100) / 100);
-    $('cl-val').textContent = yLeft + ' / ' + yMax + ' left';
-    $('cl-now').textContent = 'Usable now: ' + Math.max(0, Number(lb.available != null ? lb.available : lb.balance || 0));
-    $('cl-bar').style.width = Math.min(100, yLeft / Math.max(1, yMax) * 100) + '%';
-    $('cl-note').textContent = '+' + (lb.perMonth || 2) + ' credited on the 1st of every month. Next month’s leave can’t be taken in advance; extra leave is unpaid.';
-  }
+  var lm = d.lateMarks || { count: 0, grace: 3 }, g = Math.max(1, lm.grace || 3), dots = '';
+  for (var i = 0; i < Math.max(g, Math.min(lm.count, g + 3)); i++) dots += '<i class="' + (i < lm.count ? (i < g ? 'on' : 'over') : '') + '"></i>';
+  $('lm-dots').innerHTML = dots;
+  $('lm-note').innerHTML = lm.deductible > 0
+    ? '<b>' + lm.deductible + ' late mark(s) over the limit</b> · ' + lm.totalDeductionDays + ' day deducted'
+    : '<b>' + (lm.freeLeft != null ? lm.freeLeft : g - lm.count) + ' of ' + g + ' free late marks left</b><br><span class="muted small">Then ' + (lm.deductionDays || 0.5) + ' day is deducted for each</span>';
 
   // pending
   var pend = d.pendingLeaves || { count: 0 };
-  var pb = $('pend-banner');
-  if (pend.count) { pb.classList.remove('hide'); pb.textContent = pend.count + ' leave request(s) waiting for approval (' + pend.days + ' day)' + (pend.nextFrom ? ' — from ' + pend.nextFrom : '') + '.'; }
-  else pb.classList.add('hide');
-  $('nav-badge').textContent = pend.count || 0; $('nav-badge').classList.toggle('hide', !pend.count);
+  $('pend-banner').classList.toggle('hide', !pend.count);
+  if (pend.count) $('pend-text').innerHTML = '<b>' + pend.count + ' leave request' + (pend.count > 1 ? 's' : '') + '</b> waiting for approval' + (pend.nextFrom ? ' · from ' + esc(prettyDate(pend.nextFrom)) : '');
+  setBadge(pend.count || 0);
 
-  // recent timeline
-  var rec = d.recent || [];
+  paintWeek(d.recent || []);
+
+  // recent activity
+  var rec = (d.recent || []).slice(0, 6);
   $('recent').innerHTML = rec.length ? rec.map(function (r) {
-    var dd = new Date(r.date + 'T00:00:00');
-    var a = toMin(r.checkIn), b = toMin(r.checkOut);
-    return '<li><div class="dt"><b>' + r.date.slice(8) + '</b><span>' + (isNaN(dd) ? '' : DOW[dd.getDay()]) + '</span></div>' +
-      '<div class="mid">' + esc(hasTime(r.checkIn) ? r.checkIn : '--') + ' → ' + esc(hasTime(r.checkOut) ? r.checkOut : '--') +
-      (a != null && b != null && b > a ? '<div class="sub">' + hm(b - a) + ' worked</div>' : '') + '</div>' +
-      '<span class="pill ' + sc(r.status) + '">' + esc(r.status) + '</span></li>';
-  }).join('') : '<li class="sub">No records yet.</li>';
+    var dd = new Date(r.date + 'T00:00:00'), a = toMin(r.checkIn), b = toMin(r.checkOut);
+    return '<li class="row"><div class="dbox"><b>' + (isNaN(dd) ? '' : dd.getDate()) + '</b><span>' + (isNaN(dd) ? '' : DOW[dd.getDay()]) + '</span></div>' +
+      '<div class="mid"><div class="tline num">' + esc(has(r.checkIn) ? r.checkIn : '—') + ' <svg class="i"><use href="#i-out"/></svg> ' + esc(has(r.checkOut) ? r.checkOut : (r.date === today() ? 'On duty' : 'No check-out')) + '</div>' +
+      '<span>' + (a != null && b != null && b > a ? hm(b - a) + ' worked' : (has(r.checkIn) && !has(r.checkOut) && r.date !== today() ? 'Check-out missing' : '&nbsp;')) + '</span></div>' +
+      '<span class="chip ' + stc(r.status) + '">' + esc(nice(r.status)) + '</span></li>';
+  }).join('') : '<li class="empty">No attendance yet this month.</li>';
 
   // holidays
   var hols = d.holidays || [];
-  var holHtml = function (h) {
-    var mi = Number(String(h.date).slice(5, 7)) - 1;
-    return '<div class="hol"><div class="hd"><b>' + String(h.date).slice(8) + '</b><span>' + (MON[mi] || '') + '</span></div>' +
-      '<div class="ht"><b>' + esc(h.name) + '</b><span class="sub">' + esc(h.day) + ' · ' + String(h.date).slice(0, 4) + '</span></div>' +
-      '<span class="pill ' + (h.paid ? 's-PRESENT' : 's-NONE') + '">' + (h.paid ? 'Paid' : 'Unpaid') + '</span></div>';
+  var hRow = function (h) {
+    var dd = new Date(String(h.date) + 'T00:00:00');
+    return '<li class="row"><div class="dbox gold"><b>' + (isNaN(dd) ? '' : dd.getDate()) + '</b><span>' + (isNaN(dd) ? '' : MON[dd.getMonth()]) + '</span></div><div class="mid"><b>' + esc(h.name) + '</b><span>' + esc(h.day) + ' · ' + String(h.date).slice(0, 4) + '</span></div><span class="chip ' + (h.paid ? 'st-PRESENT' : 'st-NONE') + '">' + (h.paid ? 'Paid' : 'Unpaid') + '</span></li>';
   };
-  $('hol-mini').innerHTML = hols.length ? hols.slice(0, 3).map(holHtml).join('') : '<div class="sub">No upcoming holidays.</div>';
-  $('hol-list').innerHTML = hols.length ? hols.map(holHtml).join('') : '<div class="sub">No upcoming holidays.</div>';
+  $('next-hol').innerHTML = hols.length ? '<div class="sec-h"><h2>Next holiday</h2><a href="#" onclick="go(\'more\',\'hol\');return false">All holidays</a></div><div class="card" style="padding:4px 18px"><ul class="list">' + hRow(hols[0]) + '</ul></div>' : '';
+  $('hol-list').innerHTML = hols.length ? hols.map(hRow).join('') : '<li class="empty">No upcoming holidays.</li>';
 
-  // profile & policies
-  $('p-name').textContent = p.name || '-'; $('p-id').textContent = p.empId || '-';
-  $('p-dept').textContent = p.department || '-'; $('p-site').textContent = p.siteName || '-';
-  $('p-shift').textContent = (pol.startTime || '--') + ' – ' + (pol.endTime || '--');
-  $('pol-dept').textContent = p.department ? '(' + p.department + ')' : '';
+  // profile
+  $('p-av').textContent = initials(p.name) || '··'; $('p-name').textContent = p.name || '—';
+  $('p-sub').textContent = [p.empId, p.department].filter(Boolean).join(' · ');
+  $('p-id').textContent = p.empId || '–'; $('p-dept').textContent = p.department || '–'; $('p-site').textContent = p.siteName || '–';
+  $('p-shift').textContent = t12(toMin(pol.startTime)) + ' – ' + t12(toMin(pol.endTime));
+  $('pol-dept').textContent = p.department || '';
   var pols = d.policies || [];
-  $('pol-list').innerHTML = pols.length ? pols.map(function (x) {
-    return '<div class="item"><b>' + esc(x.title) + '</b><div class="sub" style="margin-top:4px;white-space:pre-line">' + esc(x.text) + '</div></div>';
-  }).join('') : '<div class="sub">No policies published for your department.</div>';
+  $('pol-list').innerHTML = pols.length ? pols.map(function (x, i) {
+    return '<details class="pol"' + (i === 0 ? ' open' : '') + '><summary>' + esc(x.title) + '<svg class="i"><use href="#i-down"/></svg></summary><p>' + esc(x.text) + '</p></details>';
+  }).join('') : '<div class="card empty">No policies published for your department.</div>';
+}
+function setBadge(n) { $('nav-badge').textContent = n; $('nav-badge').classList.toggle('hide', !n); $('h-dot').classList.toggle('hide', !n); }
+function paintWeek(rec) {
+  var map = {}; rec.forEach(function (r) { map[r.date] = r.status; });
+  var now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)), td = today(), html = '';
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i), k = dkey(d), s = String(map[k] || '').toUpperCase();
+    var c = s === 'PRESENT' ? 'd-P' : s === 'LATE' || s === 'HALF DAY' ? 'd-L' : /ABSENT|UNPAID|FAILED/.test(s) ? 'd-A' : s === 'LEAVE' ? 'd-V' : s === 'HOLIDAY' ? 'd-H' : '';
+    html += '<div class="day' + (k === td ? ' today' : '') + (k > td ? ' fut' : '') + '">' + DOW[d.getDay()].charAt(0) + '<b>' + d.getDate() + '</b><i class="' + c + '"></i></div>';
+  }
+  $('week').innerHTML = html;
+  var end = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+  $('wk-range').textContent = mon.getDate() + ' ' + MON[mon.getMonth()] + ' – ' + end.getDate() + ' ' + MON[end.getMonth()];
 }
 
 /* ---------------- leave ---------------- */
 function loadLeaves() {
   if (S.leaves) paintLeaves(S.leaves);
-  api('myLeaves', {}).then(function (d) { S.leaves = d; paintLeaves(d); })
-    .catch(function (e) { say('lv-msg', e.message, 'err'); });
+  return api('myLeaves', {}).then(function (d) { S.leaves = d; paintLeaves(d); }).catch(function (e) { note('lv-msg', e.message, 'err'); });
 }
 function paintLeaves(d) {
   var y = d.year || {}, bal = d.balance || {};
   $('lb-credit').textContent = y.creditedSoFar != null ? y.creditedSoFar : (bal.credited || 0);
   $('lb-used').textContent = y.usedSoFar != null ? y.usedSoFar : (bal.used || 0);
   $('lb-bal').textContent = Math.max(0, y.available != null ? y.available : (bal.balance || 0));
-  $('lb-year').textContent = y.startsFrom ? '· year from ' + y.startsFrom : '';
+  $('lb-year').textContent = y.startsFrom ? 'Leave year from ' + y.startsFrom : '';
+  var tot = Number(y.totalForYear || 24), left = Math.max(0, Number(y.yearLeft != null ? y.yearLeft : 0));
+  $('lb-yearbox').classList.toggle('hide', y.yearLeft == null);
+  $('lb-prog').style.width = Math.min(100, left / Math.max(1, tot) * 100) + '%';
+  $('lb-left').textContent = left + ' of ' + tot + ' days left for the year';
   $('lb-month').textContent = (y.thisMonthCredit || 0) + ' day(s)';
   $('lb-month-used').textContent = (y.usedThisMonth || 0) + ' day(s)';
-  $('lb-left-row').classList.toggle('hide', y.yearLeft == null);
-  $('lb-left').textContent = Math.max(0, y.yearLeft || 0) + ' of ' + (y.totalForYear || 24) + ' day(s)';
-  $('lb-join-row').classList.toggle('hide', !y.joiningDate);
-  $('lb-join').textContent = y.joiningDate || '-';
+  $('lb-join-row').classList.toggle('hide', !y.joiningDate); $('lb-join').textContent = y.joiningDate || '–';
   $('lv-half-row').classList.toggle('hide', !d.halfDayAllowed);
-  var note;
-  if (y.manual) note = 'Your entitlement for this leave year is ' + (y.creditedSoFar || 0) + ' day(s), set by the admin.';
-  else if (d.sharedPool || y.openingSet) note = (y.thisMonthCredit || 2) + ' day(s) are added every month. Leave left from earlier months is used first. Earned, Casual and Sick leave share this balance; Unpaid Leave is always deducted from salary.';
-  else {
-    var paid = [], unpaid = [];
-    (d.byType || []).forEach(function (t) { if (t.quota) paid.push(t.type + ': ' + t.left + '/' + t.quota); else unpaid.push(t.type); });
-    note = (paid.length ? 'Paid — ' + paid.join(' · ') + '. ' : '') + (unpaid.length ? 'Always deducted: ' + unpaid.join(', ') + '.' : '');
-  }
-  $('lb-note').textContent = note;
-
+  var n;
+  if (y.manual) n = 'Your entitlement for this leave year is ' + (y.creditedSoFar || 0) + ' day(s), set by the admin.';
+  else if (d.sharedPool || y.openingSet) n = (y.thisMonthCredit || 2) + ' day(s) are added each month. Earned, Casual and Sick leave share this balance. Unpaid Leave is always deducted from salary.';
+  else { var pd = [], up = []; (d.byType || []).forEach(function (t) { if (t.quota) pd.push(t.type + ' ' + t.left + '/' + t.quota); else up.push(t.type); }); n = (pd.length ? 'Paid: ' + pd.join(' · ') + '. ' : '') + (up.length ? 'Always deducted: ' + up.join(', ') + '.' : ''); }
+  $('lb-note').textContent = n;
   var sel = $('lv-type');
   if (!sel.options.length) (d.types || []).forEach(function (t) { var o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
-
-  var c = d.counts || {};
-  $('lv-counts').innerHTML = ['Pending', 'Approved', 'Rejected', 'Cancelled'].map(function (k) {
-    return '<span class="pill s-' + k + '">' + k + ' ' + (c[k.toLowerCase()] || 0) + '</span>';
-  }).join('');
-  $('nav-badge').textContent = c.pending || 0; $('nav-badge').classList.toggle('hide', !c.pending);
-
-  var list = d.list || [];
+  setBadge((d.counts || {}).pending || 0);
+  paintLeaveList();
+}
+function paintLeaveList() {
+  var d = S.leaves || {}, f = S.lvFilter, list = (d.list || []).filter(function (r) { return f === 'all' || r.status === f; });
   $('lv-list').innerHTML = list.length ? list.map(function (r) {
-    return '<div class="item"><div class="top2"><b>' + esc(r.type) + '</b><span class="pill ' + sc(r.status) + '">' + esc(r.status) + '</span></div>' +
-      '<div class="sub">' + esc(r.from) + (r.halfDay ? ' (half day)' : ' → ' + esc(r.to)) + ' · ' + esc(r.days) + ' day(s)' +
-      (r.unpaidDays ? ' · <b style="color:var(--bad)">' + esc(r.unpaidDays) + ' unpaid</b>' : ' · paid') + (r.emergency ? ' · emergency' : '') + '</div>' +
-      (r.description ? '<div style="margin-top:6px;font-size:14px">' + esc(r.description) + '</div>' : '') +
-      (r.remarks ? '<div class="sub" style="margin-top:4px">Admin: ' + esc(r.remarks) + '</div>' : '') +
-      (r.status === 'Pending' ? '<button class="btn line sm" style="margin-top:8px" onclick="cancelLeave(\'' + esc(r.leaveId) + '\')">Cancel request</button>' : '') +
-      '</div>';
-  }).join('') : '<div class="sub">No applications yet.</div>';
+    var range = r.halfDay ? prettyDate(r.from) + ' · half day' : (r.from === r.to ? prettyDate(r.from) : prettyDate(r.from) + ' → ' + prettyDate(r.to));
+    return '<div class="lv"><div class="h"><b>' + esc(r.type) + '</b><span class="chip ' + stc(r.status) + '"><i></i>' + esc(r.status) + '</span></div>' +
+      '<div class="d">' + esc(range) + ' · ' + esc(r.days) + ' day' + (r.days == 1 ? '' : 's') + (r.unpaidDays ? ' · <span style="color:var(--red);font-weight:600">' + esc(r.unpaidDays) + ' unpaid</span>' : ' · paid') + (r.emergency ? ' · emergency' : '') + '</div>' +
+      (r.description ? '<div class="r">' + esc(r.description) + '</div>' : '') +
+      (r.remarks ? '<div class="a"><b>Admin:</b> ' + esc(r.remarks) + '</div>' : '') +
+      (r.status === 'Pending' ? '<button class="btn ghost sm" style="margin-top:10px" onclick="cancelLeave(\'' + esc(r.leaveId) + '\')">Withdraw request</button>' : '') + '</div>';
+  }).join('') : '<div class="card empty">No ' + (f === 'all' ? '' : f.toLowerCase() + ' ') + 'requests.</div>';
 }
 function onHalfDay() { var h = $('lv-half').checked; if (h) $('lv-to').value = $('lv-from').value; $('lv-to').disabled = h; previewLeave(); }
 var _pt = null;
@@ -683,126 +813,130 @@ function previewNow() {
   var from = $('lv-from').value, to = $('lv-half').checked ? from : ($('lv-to').value || from);
   if (!from) return;
   api('previewLeave', { from: from, to: to, type: $('lv-type').value, halfDay: $('lv-half').checked }).then(function (d) {
-    var el = $('lv-preview'); el.className = 'msg show ' + (d.unpaid > 0 ? 'err' : 'info');
-    el.innerHTML = 'Leave days: <b style="display:inline">' + esc(d.days) + '</b><br>' + esc(d.note);
+    var el = $('lv-preview'); el.className = 'note show ' + (d.unpaid > 0 ? 'warn' : 'info');
+    el.innerHTML = '<b style="margin:0 0 2px">' + esc(d.days) + ' leave day' + (d.days == 1 ? '' : 's') + '</b>' + esc(d.note);
   }).catch(function () {});
 }
 function submitLeave() {
   var from = $('lv-from').value, to = $('lv-half').checked ? from : ($('lv-to').value || from), desc = $('lv-desc').value.trim();
-  if (!from) return say('lv-msg', 'Please choose a start date.', 'err');
-  if (to < from) return say('lv-msg', '“To” date cannot be before “From”.', 'err');
-  if (!desc) return say('lv-msg', 'Please write a reason.', 'err');
+  if (!from) return note('lv-msg', 'Please choose a start date.', 'err');
+  if (to < from) return note('lv-msg', 'The “To” date can’t be before the “From” date.', 'err');
+  if (!desc) return note('lv-msg', 'Please add a short reason.', 'err');
   busy(true, 'Sending your request…');
   api('applyLeave', { type: $('lv-type').value, from: from, to: to, description: desc, isEmergency: $('lv-emg').checked, halfDay: $('lv-half').checked })
     .then(function (d) {
-      busy(false); say('lv-msg', d.message, d.unpaidDays > 0 ? 'warn' : 'ok');
-      $('lv-desc').value = ''; $('lv-emg').checked = false; $('lv-half').checked = false; $('lv-to').disabled = false; clearMsg('lv-preview');
+      busy(false); clearNote('lv-msg'); toast(d.message || 'Request sent'); if (d.unpaidDays > 0) note('lv-msg', d.message, 'warn');
+      $('lv-desc').value = ''; $('lv-emg').checked = false; $('lv-half').checked = false; $('lv-to').disabled = false; clearNote('lv-preview');
       S.leaves = null; loadLeaves();
-    }).catch(function (e) { busy(false); say('lv-msg', e.message, 'err'); });
+    }).catch(function (e) { busy(false); note('lv-msg', e.message, 'err'); });
 }
 function cancelLeave(id) {
-  if (!confirm('Cancel this leave request?')) return;
-  busy(true, 'Cancelling…');
-  api('cancelLeave', { leaveId: id }).then(function (d) { busy(false); say('lv-msg', d.message, 'ok'); S.leaves = null; loadLeaves(); })
-    .catch(function (e) { busy(false); say('lv-msg', e.message, 'err'); });
+  if (!confirm('Withdraw this leave request?')) return;
+  busy(true, 'Withdrawing…');
+  api('cancelLeave', { leaveId: id }).then(function (d) { busy(false); toast(d.message || 'Request withdrawn'); S.leaves = null; loadLeaves(); })
+    .catch(function (e) { busy(false); toast(e.message, 'err'); });
 }
 
 /* ---------------- pay slip ---------------- */
+function monthLabel(m) { var p = String(m).split('-'); return p.length === 2 ? MON[+p[1] - 1] + ' ' + p[0] : m; }
 function loadSlipMonths() {
-  if ($('ps-month').options.length) return;
+  if ($('ps-months').children.length) return;
+  $('slip-area').innerHTML = '<div class="card empty">Loading…</div>';
   api('myPayslipMonths', {}).then(function (months) {
-    var sel = $('ps-month');
-    (months || []).forEach(function (m) { var o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); });
-    if (!sel.options.length) say('ps-msg', 'No pay slips yet.', 'info');
-  }).catch(function (e) { say('ps-msg', e.message, 'err'); });
+    months = months || [];
+    if (!months.length) { $('slip-area').innerHTML = '<div class="card empty">No pay slips yet.</div>'; return; }
+    $('ps-months').innerHTML = months.map(function (m) { return '<button data-m="' + esc(m) + '">' + esc(monthLabel(m)) + '</button>'; }).join('');
+    var def = months[0] === today().slice(0, 7) && months[1] ? months[1] : months[0];
+    loadSlip(def);
+  }).catch(function (e) { $('slip-area').innerHTML = ''; note('ps-msg', e.message, 'err'); });
 }
-function loadSlip() {
-  if (!$('ps-month').value) return;
-  busy(true, 'Building your pay slip…');
-  api('myPayslip', { month: $('ps-month').value }).then(function (s) { busy(false); clearMsg('ps-msg'); renderSlip(s); })
-    .catch(function (e) { busy(false); say('ps-msg', e.message, 'err'); });
+function loadSlip(m) {
+  S.slipMonth = m;
+  Array.prototype.forEach.call($('ps-months').children, function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
+  $('slip-area').innerHTML = '<div class="card empty">Loading ' + esc(monthLabel(m)) + '…</div>';
+  api('myPayslip', { month: m }).then(function (s) { if (S.slipMonth === m) { clearNote('ps-msg'); renderSlip(s); } })
+    .catch(function (e) { $('slip-area').innerHTML = ''; note('ps-msg', e.message, 'err'); });
 }
 function renderSlip(s) {
-  var row = function (l, v, bold) { return '<div class="kv"' + (bold ? ' style="font-weight:800"' : '') + '><span>' + l + '</span><b>' + v + '</b></div>'; };
+  var ln = function (l, v, tot) { return '<div class="ln' + (tot ? ' tot' : '') + '"><span>' + l + '</span><b class="num">' + v + '</b></div>'; };
   var ded = '';
-  if (s.lopDeduction) ded += row('Loss of pay (' + s.lopDays + ' day)', money(s.lopDeduction));
-  if (s.lateDeduction) ded += row('Late marks (' + s.deductibleLates + ' charged)', money(s.lateDeduction));
-  if (s.halfDayDeduction) ded += row('Half days (' + s.halfDays + ')', money(s.halfDayDeduction));
-  if (s.earlyExitDeduction) ded += row('Early exit (' + s.earlyExitCount + ')', money(s.earlyExitDeduction));
-  if (s.otherDeduction) ded += row('Other', money(s.otherDeduction));
-  if (!ded) ded = row('No deductions', money(0));
-  $('slip').innerHTML =
-    '<div class="slip"><div class="sh"><b>' + esc(s.company && s.company.NAME || 'Diametric Builds') + '</b><span>Salary slip · ' + esc(s.monthName) + (s.generated ? '' : ' (provisional)') + '</span></div>' +
-    '<div class="sec">' + row('Employee', esc(s.name) + ' (' + esc(s.empId) + ')') + row('Department', esc(s.department || '-')) + row('Designation', esc(s.designation || '-')) +
-      (s.bankAccount ? row('Bank A/C', esc(s.bankName || '') + ' · ' + esc(s.bankAccount)) : '') + '</div>' +
-    '<div class="sect">ATTENDANCE</div><div class="sec">' +
-      row('Working days', s.workingDays) + row('Present', s.presentDays) + row('Paid leave', s.paidLeaveDays) + row('Unpaid leave', s.unpaidLeaveDays) +
-      row('Half days', s.halfDays) + row('Absent', s.absentDays) + row('Late marks', s.lateMarks + ' (' + s.condonedLates + ' free)') + row('Payable days', s.payableDays, true) + '</div>' +
-    '<div class="sect">EARNINGS</div><div class="sec">' + row('Basic salary', money(s.salary)) + (s.allowances ? row('Allowances', money(s.allowances)) : '') +
-      (s.otEnabled && s.overtimeAmount ? row('Overtime (' + s.overtimeHours + ' h)', money(s.overtimeAmount)) : '') + row('Gross', money(s.gross), true) + '</div>' +
-    '<div class="sect">DEDUCTIONS</div><div class="sec">' + ded + row('Total deductions', money(s.totalDeductions), true) + '</div>' +
-    '<div class="net"><span>NET SALARY</span><b>' + money(s.net) + '</b></div>' +
-    '<div class="sec sub" style="padding:10px 14px">Per day ' + money(s.perDay) + ' (salary ÷ ' + esc(s.workingDays) + ' working days).' + (s.generated ? '' : ' Final figures appear after payroll is generated.') + '</div></div>';
-  show('slip-card');
+  if (s.lopDeduction) ded += ln('Loss of pay · ' + s.lopDays + ' day', money(s.lopDeduction, 1));
+  if (s.lateDeduction) ded += ln('Late marks · ' + s.deductibleLates + ' charged', money(s.lateDeduction, 1));
+  if (s.halfDayDeduction) ded += ln('Half days · ' + s.halfDays, money(s.halfDayDeduction, 1));
+  if (s.earlyExitDeduction) ded += ln('Early exit · ' + s.earlyExitCount, money(s.earlyExitDeduction, 1));
+  if (s.otherDeduction) ded += ln('Other', money(s.otherDeduction, 1));
+  if (!ded) ded = ln('No deductions', money(0, 1));
+  $('slip-area').innerHTML =
+    '<div class="payhero"><span>Net pay · ' + esc(s.monthName) + (s.generated ? '' : '<span class="ptag">PROVISIONAL</span>') + '</span>' +
+      '<div class="net num">' + money(s.net, 1) + '</div><span>' + esc(s.company && s.company.NAME || 'Diametric Builds') + '</span>' +
+      '<div class="row2"><div>Gross<b class="num">' + money(s.gross) + '</b></div><div>Deductions<b class="num">' + money(s.totalDeductions) + '</b></div><div>Payable days<b class="num">' + esc(s.payableDays) + ' / ' + esc(s.workingDays) + '</b></div></div></div>' +
+    '<div class="card"><h2 style="margin:0 0 6px;font-size:15px">Earnings</h2>' + ln('Basic salary', money(s.salary, 1)) + (s.allowances ? ln('Allowances', money(s.allowances, 1)) : '') +
+      (s.otEnabled && s.overtimeAmount ? ln('Overtime · ' + s.overtimeHours + ' h', money(s.overtimeAmount, 1)) : '') + ln('Gross earnings', money(s.gross, 1), 1) + '</div>' +
+    '<div class="card"><h2 style="margin:0 0 6px;font-size:15px">Deductions</h2>' + ded + ln('Total deductions', money(s.totalDeductions, 1), 1) + '</div>' +
+    '<div class="card"><h2 style="margin:0 0 12px;font-size:15px">Attendance</h2><div class="att6">' +
+      [['Working', s.workingDays], ['Present', s.presentDays], ['Paid leave', s.paidLeaveDays], ['Absent', s.absentDays], ['Half days', s.halfDays], ['Late marks', s.lateMarks]].map(function (x) { return '<div><b class="num">' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') +
+      '</div><div class="small muted" style="margin-top:12px">Per-day pay ' + money(s.perDay, 1) + ' (salary ÷ ' + esc(s.workingDays) + ' working days).' + (s.generated ? '' : ' Final figures appear after payroll is generated.') + '</div></div>' +
+    '<div class="card"><div class="kv"><span>Employee</span><b>' + esc(s.name) + ' · ' + esc(s.empId) + '</b></div><div class="kv"><span>Designation</span><b>' + esc(s.designation || '–') + '</b></div>' +
+      (s.bankAccount ? '<div class="kv"><span>Paid to</span><b>' + esc(s.bankName || '') + ' ··' + esc(String(s.bankAccount).slice(-4)) + '</b></div>' : '') + '</div>' +
+    '<button class="btn ghost" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>Download / print</button>';
 }
 
 /* ---------------- punch: camera + GPS ---------------- */
-function startPunch() { if (S.punching) return; clearMsg('home-msg'); openCamera(); }
+function startPunch() { if (S.punching) return; clearNote('home-msg'); openCamera(); }
 function prefetchLocation() {
   if (!navigator.geolocation) return; S.pos = null;
-  navigator.geolocation.getCurrentPosition(function (p) { S.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, at: Date.now() }; },
-    function () { S.pos = null; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  navigator.geolocation.getCurrentPosition(function (p) { S.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, at: Date.now() }; }, function () { S.pos = null; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
 }
 function openCamera() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return say('home-msg', 'Camera is not available on this device or browser.', 'err');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return note('home-msg', 'The camera isn’t available on this device or browser.', 'err');
   prefetchLocation();
-  $('cam').classList.add('on'); show('cam-live'); hide('cam-confirm'); hide('cam-canvas'); show('cam-video');
-  $('cam-hint').textContent = S.mode === 'IN' ? 'Check-in selfie — keep your face in the frame' : 'Check-out selfie';
+  $('cam').classList.add('on'); show('cam-live'); hide('cam-confirm'); hide('cam-canvas'); show('cam-video'); show('cam-oval');
+  $('cam-title').textContent = S.mode === 'IN' ? 'Check-in selfie' : 'Check-out selfie';
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
     .then(function (st) { S.stream = st; $('cam-video').srcObject = st; })
-    .catch(function () { closeCamera(); say('home-msg', 'Please allow camera access.', 'err', 'Open browser settings, allow the camera for this page, then try again.'); });
+    .catch(function () { closeCamera(); note('home-msg', 'Please allow camera access.', 'err', 'Open your browser settings, allow the camera for this site, then try again.'); });
 }
 function shoot() {
   var v = $('cam-video'), c = $('cam-canvas'); if (!v.videoWidth) return;
   var w = 420, h = Math.round(v.videoHeight / v.videoWidth * 420); c.width = w; c.height = h;
-  c.getContext('2d').drawImage(v, 0, 0, w, h);
+  var ctx = c.getContext('2d'); ctx.translate(w, 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, w, h);
   S.photo = c.toDataURL('image/jpeg', 0.5);
-  hide('cam-video'); show('cam-canvas'); hide('cam-live'); show('cam-confirm');
+  hide('cam-video'); hide('cam-oval'); show('cam-canvas'); hide('cam-live'); show('cam-confirm');
 }
-function retake() { S.photo = null; hide('cam-canvas'); show('cam-video'); show('cam-live'); hide('cam-confirm'); }
+function retake() { S.photo = null; hide('cam-canvas'); show('cam-video'); show('cam-oval'); show('cam-live'); hide('cam-confirm'); }
 function closeCamera() { if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; } $('cam').classList.remove('on'); }
 function confirmPhoto() { closeCamera(); locateThenSend(); }
 function locateThenSend() {
-  if (!navigator.geolocation) return say('home-msg', 'Location is not available on this device.', 'err');
+  if (!navigator.geolocation) return note('home-msg', 'Location isn’t available on this device.', 'err');
   if (S.pos && Date.now() - S.pos.at < 90000) return send(S.pos.lat, S.pos.lng, S.pos.acc);
   busy(true, 'Checking your location…');
   navigator.geolocation.getCurrentPosition(function (p) { send(p.coords.latitude, p.coords.longitude, p.coords.accuracy); },
-    function (err) { busy(false); say('home-msg', err && err.code === 1 ? 'Please allow location access.' : 'Could not read your location. Move to an open area and try again.', 'err'); },
+    function (err) { busy(false); note('home-msg', err && err.code === 1 ? 'Please allow location access.' : 'We couldn’t read your location. Move to an open area and try again.', 'err'); },
     { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
 }
 function send(lat, lng, acc) {
   if (S.punching) return; S.punching = true; $('btn-punch').disabled = true;
-  busy(true, S.mode === 'IN' ? 'Uploading photo and saving…' : 'Saving your check-out…');
   var mode = S.mode;
+  busy(true, mode === 'IN' ? 'Marking your attendance…' : 'Saving your check-out…');
   api(mode === 'IN' ? 'checkIn' : 'checkOut', { photo: S.photo, lat: lat, lng: lng, accuracy: acc, skipDashboard: 'true' })
     .then(function (d) {
       busy(false); S.photo = null; S.punching = false;
-      if (d.saved) say('home-msg', d.message, 'ok', d.distance !== undefined ? 'Distance from site: ' + d.distance + ' m' : '');
-      else say('home-msg', d.message, 'err', 'Your distance: ' + d.distance + ' m · Allowed: ' + d.allowed + ' m');
+      if (d.saved) { toast(d.message || (mode === 'IN' ? 'Checked in' : 'Checked out')); clearNote('home-msg'); }
+      else note('home-msg', d.message, 'err', 'You are ' + d.distance + ' m away · allowed ' + d.allowed + ' m');
       if (d.dashboard) { try { localStorage.setItem('att_dash', JSON.stringify(d.dashboard)); } catch (e) {} paintHome(d.dashboard); setTimeout(function () { loadHome(true); }, 2000); }
-      else loadHome(true);
+      else { _sig = ''; loadHome(true); }
     })
     .catch(function (e) {
-      busy(true, 'Checking with server…');
+      busy(true, 'Confirming with the server…');
       setTimeout(function () {
         api('myDashboard', {}).then(function (d) {
           busy(false); S.photo = null; S.punching = false;
-          var t = d.today, ok = t && (mode === 'IN' ? hasTime(t.checkIn) : hasTime(t.checkOut));
-          if (ok) say('home-msg', mode === 'IN' ? 'Attendance marked at ' + t.checkIn + '.' : 'Checked out at ' + t.checkOut + '.', 'ok');
-          else say('home-msg', e.message, 'err', 'Please try once more.');
+          var t = d.today, ok = t && (mode === 'IN' ? has(t.checkIn) : has(t.checkOut));
+          if (ok) toast(mode === 'IN' ? 'Checked in at ' + t.checkIn : 'Checked out at ' + t.checkOut);
+          else note('home-msg', e.message, 'err', 'Please try once more.');
           try { localStorage.setItem('att_dash', JSON.stringify(d)); } catch (x) {}
           _sig = ''; paintHome(d);
-        }).catch(function () { busy(false); S.photo = null; S.punching = false; $('btn-punch').disabled = false; say('home-msg', e.message, 'err', 'Please try once more.'); });
+        }).catch(function () { busy(false); S.photo = null; S.punching = false; $('btn-punch').disabled = false; note('home-msg', e.message, 'err', 'Please try once more.'); });
       }, 2500);
     });
 }
@@ -814,13 +948,13 @@ function setOffline() { var off = !navigator.onLine; $('offline').classList.togg
   try { var last = localStorage.getItem('att_lastid'); if (last) $('in-id').value = last; } catch (e) {}
   ['in-id', 'in-pw'].forEach(function (id) { $(id).addEventListener('focus', warmUp); $(id).addEventListener('input', warmUp); });
   $('in-pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('in-id').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('in-pw').focus(); });
+  $('lv-seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.lvFilter = b.getAttribute('data-v'); Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); paintLeaveList(); });
+  $('ps-months').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) loadSlip(b.getAttribute('data-m')); });
   window.addEventListener('online', setOffline); window.addEventListener('offline', setOffline); setOffline();
   tick(); setInterval(tick, 15000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.token) { tick(); loadHome(true); } });
-  try {
-    var tok = localStorage.getItem('att_token');
-    if (tok) { S.token = tok; enterApp(); loadHome(false); }
-  } catch (e) {}
+  try { var tok = localStorage.getItem('att_token'); if (tok) { S.token = tok; enterApp(); loadHome(false); } } catch (e) {}
 })();
 </script>
 </body>
