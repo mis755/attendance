@@ -983,7 +983,8 @@ function paintEmployees() {
 function loadPolicies() {
   api('adminPolicies', {}).then(function (d) {
     var b = d.defaultBundle || {};
-    var rows = [['Working hours', (b.startTime || '-') + ' – ' + (b.endTime || '-')], ['Late after', b.lateThreshold], ['Free late marks / month', b.graceLateMarks],
+    var shown = (function (t) { var m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return ''; var x = Math.max(0, (+m[1]) * 60 + (+m[2]) - 5); return pad(Math.floor(x / 60)) + ':' + pad(x % 60); })(b.lateThreshold);
+    var rows = [['Working hours', (b.startTime || '-') + ' – ' + (b.endTime || '-')], ['Late after (real rule)', b.lateThreshold + (shown ? '  ·  employees are shown ' + shown : '')], ['Free late marks / month', b.graceLateMarks],
       ['Deduction per late mark (after free ones)', b.lateDeductionDays + ' day'], ['Early exit deduction', b.earlyExitDeduction + ' day'], ['Weekly off', b.weeklyOff || 'None (rotating)'],
       ['Full day / half day', (b.fullDayHours || '-') + ' h / ' + (b.halfDayHours || '-') + ' h'], ['Paid leave per month', b.paidLeavePerMonth], ['Carry forward', b.carryForward ? 'Yes' : 'No'],
       ['Casual / sick leave paid', (b.casualPaid ? 'Yes' : 'No') + ' / ' + (b.sickPaid ? 'Yes' : 'No')], ['Salary divisor', b.salaryDivisor],

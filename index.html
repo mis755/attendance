@@ -465,7 +465,7 @@ nav.tabs .b{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height
       <div class="sec-h" id="sec-pol"><h2>Policies</h2><span class="small muted" id="pol-dept"></span></div>
       <div id="pol-list"></div>
       <button class="btn ghost" style="margin-top:18px" onclick="doLogout()"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
-      <p class="foot">Diametric Builds · Attendance v8.1</p>
+      <p class="foot">Diametric Builds · Attendance v8.2</p>
     </div>
   </main>
 
@@ -561,6 +561,10 @@ function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getM
 function dkey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+/* Staff are shown a late cut-off 5 minutes EARLIER than the real rule
+ * (real 09:25 -> shown 09:20). The server still marks late only after the
+ * real time. Change this number to 0 to show the real time again. */
+var LATE_SHOWN_EARLIER_MIN = 5;
 function toMin(t) {
   var m = String(t || '').match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
   if (!m) return null;
@@ -573,6 +577,16 @@ function t12(mins) { if (mins == null) return '--:--'; var h = Math.floor(mins /
 function has(v) { return v && v !== '--'; }
 function initials(n) { var p = String(n || '').trim().split(/\s+/); return ((p[0] || '')[0] || '').toUpperCase() + ((p[1] || '')[0] || '').toUpperCase(); }
 function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function hh24(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+function shownLate(pol) { var m = toMin(pol && pol.lateThreshold); return m == null ? null : Math.max(0, m - LATE_SHOWN_EARLIER_MIN); }
+/** Replace the real late time inside policy text with the time staff are shown. */
+function maskLate(text, pol) {
+  var real = toMin(pol && pol.lateThreshold), shown = shownLate(pol);
+  if (real == null || shown == null || real === shown) return String(text || '');
+  var r = hh24(real), s = hh24(shown), out = String(text || '').split(r).join(s);
+  out = out.split(t12(real)).join(t12(shown));
+  return out.replace(new RegExp('(^|[^0-9])' + r.replace(/^0/, '').replace(':', '[:.]') + '(?![0-9])', 'g'), '$1' + s.replace(/^0/, ''));
+}
 function prettyDate(dk) { var d = new Date(dk + 'T00:00:00'); return isNaN(d) ? dk : DOW[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()]; }
 
 /* ---------------- navigation ---------------- */
@@ -671,7 +685,7 @@ function paintHome(d) {
 
   // shift labels
   $('sh-start').textContent = 'Start ' + t12(toMin(pol.startTime));
-  $('sh-late').textContent = 'Late after ' + t12(toMin(pol.lateThreshold));
+  $('sh-late').textContent = 'Late after ' + t12(shownLate(pol));
   $('sh-end').textContent = 'End ' + t12(toMin(pol.endTime));
 
   // status chip
@@ -749,7 +763,7 @@ function paintHome(d) {
   $('pol-dept').textContent = p.department || '';
   var pols = d.policies || [];
   $('pol-list').innerHTML = pols.length ? pols.map(function (x, i) {
-    return '<details class="pol"' + (i === 0 ? ' open' : '') + '><summary>' + esc(x.title) + '<svg class="i"><use href="#i-down"/></svg></summary><p>' + esc(x.text) + '</p></details>';
+    return '<details class="pol"' + (i === 0 ? ' open' : '') + '><summary>' + esc(maskLate(x.title, pol)) + '<svg class="i"><use href="#i-down"/></svg></summary><p>' + esc(maskLate(x.text, pol)) + '</p></details>';
   }).join('') : '<div class="card empty">No policies published for your department.</div>';
 }
 function setBadge(n) { $('nav-badge').textContent = n; $('nav-badge').classList.toggle('hide', !n); $('h-dot').classList.toggle('hide', !n); }
