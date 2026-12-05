@@ -465,7 +465,7 @@ nav.tabs .b{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height
       <div class="sec-h" id="sec-pol"><h2>Policies</h2><span class="small muted" id="pol-dept"></span></div>
       <div id="pol-list"></div>
       <button class="btn ghost" style="margin-top:18px" onclick="doLogout()"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
-      <p class="foot">Diametric Builds · Attendance v8.3</p>
+      <p class="foot">Diametric Builds · Attendance v8.4</p>
     </div>
   </main>
 
@@ -549,7 +549,7 @@ function show(id) { $(id).classList.remove('hide'); }
 function hide(id) { $(id).classList.add('hide'); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function money(n, dec) { n = Number(n || 0); return (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 }); }
-function stc(s) { return 'st-' + String(s || 'NONE').replace(/\s+/g, ''); }
+function stc(s) { return 'st-' + String(s || 'NONE').toUpperCase().replace(/\s+/g, ''); }
 function nice(s) { s = String(s || ''); return s.charAt(0) + s.slice(1).toLowerCase(); }
 function busy(on, t) { $('busy-text').textContent = t || 'Working…'; $('busy').classList.toggle('on', !!on); }
 function note(id, text, kind, extra) { var el = $(id); el.className = 'note show ' + (kind || 'ok'); el.innerHTML = esc(text) + (extra ? '<b>' + esc(extra) + '</b>' : ''); }
@@ -690,10 +690,11 @@ function paintHome(d) {
 
   // status chip
   var dt = (d.dayType && d.dayType.name) || '', chip = $('t-chip'), label, cls = '';
-  if (t && t.status) { label = nice(t.status); cls = /LATE|HALF/.test(t.status) ? 'warn' : /ABSENT|FAILED|UNPAID/.test(t.status) ? 'bad' : /LEAVE|HOLIDAY/.test(t.status) ? 'off' : ''; }
+  if (t && t.status) { var su = String(t.status).toUpperCase(); label = nice(t.status); cls = /LATE|HALF/.test(su) ? 'warn' : /ABSENT|FAILED|UNPAID/.test(su) ? 'bad' : /LEAVE|HOLIDAY/.test(su) ? 'off' : ''; }
   else if (/holiday|off|saturday/i.test(dt)) { label = dt; cls = 'off'; }
   else { label = 'Not checked in'; cls = 'off'; }
-  if (t && has(t.checkIn) && !has(t.checkOut)) label = (t.status && /LATE/.test(t.status) ? 'Late · ' : '') + 'On duty';
+  var tsU = String(t && t.status || '').toUpperCase();
+  if (t && has(t.checkIn) && !has(t.checkOut)) label = (/HALF/.test(tsU) ? 'Half day · ' : /LATE/.test(tsU) ? 'Late · ' : '') + 'On duty';
   if (t && has(t.checkOut)) label = 'Day complete';
   $('t-status').textContent = label; chip.className = 'hchip ' + cls;
 
