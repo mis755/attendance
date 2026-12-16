@@ -887,7 +887,7 @@ function renderSlip(s) {
       '<div class="net num">' + money(s.net, 1) + '</div><span>' + esc(s.company && s.company.NAME || 'Diametric Builds') + '</span>' +
       '<div class="row2"><div>Gross<b class="num">' + money(s.gross) + '</b></div><div>Deductions<b class="num">' + money(s.totalDeductions) + '</b></div><div>Payable days<b class="num">' + esc(s.payableDays) + ' / ' + esc(s.workingDays) + '</b></div></div></div>' +
     '<div class="card"><h2 style="margin:0 0 6px;font-size:15px">Earnings</h2>' + ln('Basic salary', money(s.salary, 1)) + (s.allowances ? ln('Allowances', money(s.allowances, 1)) : '') +
-      (s.otEnabled && s.overtimeAmount ? ln('Overtime · ' + s.overtimeHours + ' h', money(s.overtimeAmount, 1)) : '') + ln('Gross earnings', money(s.gross, 1), 1) + '</div>' +
+      (s.otEnabled && s.overtimeAmount ? ln('Overtime · ' + s.overtimeHours + ' h', money(s.overtimeAmount, 1)) : '') + (s.arrearsAmount ? ln('Leave arrears · ' + s.arrearsDays + ' day (approved late)', money(s.arrearsAmount, 1)) : '') + ln('Gross earnings', money(s.gross, 1), 1) + '</div>' +
     '<div class="card"><h2 style="margin:0 0 6px;font-size:15px">Deductions</h2>' + ded + ln('Total deductions', money(s.totalDeductions, 1), 1) + '</div>' +
     '<div class="card"><h2 style="margin:0 0 12px;font-size:15px">Attendance</h2><div class="att6">' +
       [['Working', s.workingDays], ['Present', s.presentDays], ['Paid leave', s.paidLeaveDays], ['Absent', s.absentDays], ['Half days', s.halfDays], ['Late marks', s.lateMarks]].map(function (x) { return '<div><b class="num">' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') +
