@@ -940,6 +940,7 @@ function slipHTML(s) {
     (s.earlyExitDeduction ? line('Early exit (' + s.earlyExitCount + ')', money2(s.earlyExitDeduction)) : '') +
     (s.otherDeduction ? line('Other', money2(s.otherDeduction)) : '');
   if (!ded) ded = line('No deductions', money2(0));
+  if (s.leaveAdjustedDays) ded += line('Paid from leave balance (' + s.leaveAdjustedDays + ' d, no cut)', money2(0));
   var info = function (l, v) { return '<tr><td style="color:#64748b;width:40%">' + l + '</td><td style="font-weight:600">' + esc(v || '-') + '</td></tr>'; };
   return '<div class="slipbox" id="slip-print" style="border:1px solid #dfe3e8;border-radius:12px;overflow:hidden">' +
     '<div style="background:#0e1f36;color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">' + esc(s.company && s.company.NAME || 'DIAMETRIC BUILDS') + '</b>' +

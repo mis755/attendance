@@ -880,6 +880,7 @@ function renderSlip(s) {
   if (s.halfDayDeduction) ded += ln('Half days · ' + s.halfDays, money(s.halfDayDeduction, 1));
   if (s.earlyExitDeduction) ded += ln('Early exit · ' + s.earlyExitCount, money(s.earlyExitDeduction, 1));
   if (s.otherDeduction) ded += ln('Other', money(s.otherDeduction, 1));
+  if (s.leaveAdjustedDays) ded += ln('Half days paid from leave balance · ' + s.leaveAdjustedDays + ' day', money(0, 1));
   if (!ded) ded = ln('No deductions', money(0, 1));
   $('slip-area').innerHTML =
     '<div class="payhero"><span>Net pay · ' + esc(s.monthName) + (s.generated ? '' : '<span class="ptag">PROVISIONAL</span>') + '</span>' +
