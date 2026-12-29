@@ -535,7 +535,19 @@ function api(action, payload) {
         throw err;
       });
   }
-  var call = withTimeout(attempt(1), waitMs, ctrl);
+  // v8.7: Google sometimes freezes one request for minutes. If a READ has no answer
+  // after 10 seconds, ask again and use whichever reply comes first. Punches are never sent twice.
+  function hedged() {
+    if (isWrite) return attempt(1);
+    return new Promise(function (res, rej) {
+      var open = 1, done = false;
+      var ok = function (v) { if (!done) { done = true; res(v); } };
+      var bad = function (e) { open--; if (!done && open <= 0) { done = true; rej(e); } };
+      attempt(1).then(ok, bad);
+      setTimeout(function () { if (done) return; open++; attempt(maxTries).then(ok, bad); }, 10000);
+    });
+  }
+  var call = withTimeout(hedged(), waitMs, ctrl);
   _inflight[key] = call;
   var clear = function () { delete _inflight[key]; };
   call.then(clear, clear);

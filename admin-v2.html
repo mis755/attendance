@@ -432,7 +432,12 @@ function send(action, payload) {
   }
   var timed = new Promise(function (res, rej) {
     var t = setTimeout(function () { rej(new Error('The server did not respond. Please try again.')); }, 60000);
-    attempt(1).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+    // v8.7: if a read is frozen for 10 seconds, ask again and use the first reply
+    var open = 1, done = false;
+    var ok = function (v) { if (done) return; done = true; clearTimeout(t); res(v); };
+    var bad = function (e) { open--; if (!done && open <= 0) { done = true; clearTimeout(t); rej(e); } };
+    attempt(1).then(ok, bad);
+    if (maxTries > 1) setTimeout(function () { if (done) return; open++; attempt(maxTries).then(ok, bad); }, 10000);
   });
   timed.then(function () { busy(false); }, function (e) {
     busy(false);
