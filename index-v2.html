@@ -656,9 +656,13 @@ function doLogout() {
 function skeleton(on) { ['h-name', 't-in', 't-out', 't-worked', 'm-present', 'm-late', 'm-absent', 'm-bal', 'm-pct'].forEach(function (id) { $(id).classList.toggle('sk', !!on); }); }
 
 /* ---------------- home ---------------- */
+function cachedToday(d) { var n = new Date(); return String(d && d.serverTime || '').indexOf(pad(n.getDate()) + ' ' + MON[n.getMonth()] + ' ' + n.getFullYear()) === 0; }
 function loadHome(silent) {
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem('att_dash') || 'null'); } catch (e) {}
+  // v8.7: a copy saved yesterday showed yesterday's "Check out" / "Done for today" button
+  // every morning until fresh data arrived. Keep the numbers, drop the old day.
+  if (cached && !cachedToday(cached)) { cached.today = null; cached.dayType = null; }
   if (cached && !S.dash) { paintHome(cached); silent = true; }
   if (!silent) busy(true, 'Loading your attendance…');
   return api('myDashboard', {}).then(function (d) {
@@ -715,7 +719,8 @@ function paintHome(d) {
   var wd = Number(sm.workingDays) || 0, pres = Number(sm.present) || 0;
   var pc = sm.percent != null ? Math.round(sm.percent) : (wd ? Math.round(pres / wd * 100) : null);
   $('m-pct').textContent = pc != null ? pc + '%' : '–';
-  $('m-pct-s').textContent = wd ? pres + ' of ' + wd + ' days' : 'this month';
+  var cr = sm.credited != null ? Number(sm.credited) : pres;
+  $('m-pct-s').textContent = wd ? cr + ' of ' + wd + ' days' : 'this month';
   $('ring-arc').style.strokeDashoffset = 263.9 * (1 - Math.min(100, pc || 0) / 100);
   $('m-present').textContent = sm.present != null ? sm.present : '–';
   $('m-late').textContent = sm.late != null ? sm.late : '–';
@@ -726,8 +731,8 @@ function paintHome(d) {
   for (var i = 0; i < Math.max(g, Math.min(lm.count, g + 3)); i++) dots += '<i class="' + (i < lm.count ? (i < g ? 'on' : 'over') : '') + '"></i>';
   $('lm-dots').innerHTML = dots;
   $('lm-note').innerHTML = lm.deductible > 0
-    ? '<b>' + lm.deductible + ' late mark(s) over the limit</b> · ' + lm.totalDeductionDays + ' day deducted'
-    : '<b>' + (lm.freeLeft != null ? lm.freeLeft : g - lm.count) + ' of ' + g + ' free late marks left</b><br><span class="muted small">Then ' + (lm.deductionDays || 0.5) + ' day is deducted for each</span>';
+    ? '<b>' + lm.deductible + ' late mark(s) over the limit</b> · ' + lm.totalDeductionDays + ' day' + (sm.coveredByLeave != null ? ' · taken from your paid leave first, salary is cut only if none is left' : ' deducted')
+    : '<b>' + (lm.freeLeft != null ? lm.freeLeft : g - lm.count) + ' of ' + g + ' free late marks left</b><br><span class="muted small">Then ' + (lm.deductionDays || 0.5) + (sm.coveredByLeave != null ? ' day for each, from your paid leave first' : ' day is deducted for each') + '</span>';
 
   // pending
   var pend = d.pendingLeaves || { count: 0 };
@@ -876,11 +881,11 @@ function renderSlip(s) {
   var ln = function (l, v, tot) { return '<div class="ln' + (tot ? ' tot' : '') + '"><span>' + l + '</span><b class="num">' + v + '</b></div>'; };
   var ded = '';
   if (s.lopDeduction) ded += ln('Loss of pay · ' + s.lopDays + ' day', money(s.lopDeduction, 1));
-  if (s.lateDeduction) ded += ln('Late marks · ' + s.deductibleLates + ' charged', money(s.lateDeduction, 1));
+  if (s.lateDeduction) ded += ln('Late marks · ' + s.deductibleLates + ' over the limit', money(s.lateDeduction, 1));
   if (s.halfDayDeduction) ded += ln('Half days · ' + s.halfDays, money(s.halfDayDeduction, 1));
   if (s.earlyExitDeduction) ded += ln('Early exit · ' + s.earlyExitCount, money(s.earlyExitDeduction, 1));
   if (s.otherDeduction) ded += ln('Other', money(s.otherDeduction, 1));
-  if (s.leaveAdjustedDays) ded += ln('Half days paid from leave balance · ' + s.leaveAdjustedDays + ' day', money(0, 1));
+  if (s.leaveAdjustedDays) ded += ln('Paid from leave balance · ' + s.leaveAdjustedDays + ' day (no cut)', money(0, 1));
   if (!ded) ded = ln('No deductions', money(0, 1));
   $('slip-area').innerHTML =
     '<div class="payhero"><span>Net pay · ' + esc(s.monthName) + (s.generated ? '' : '<span class="ptag">PROVISIONAL</span>') + '</span>' +
@@ -898,7 +903,15 @@ function renderSlip(s) {
 }
 
 /* ---------------- punch: camera + GPS ---------------- */
-function startPunch() { if (S.punching) return; clearNote('home-msg'); openCamera(); }
+function startPunch() {
+  if (S.punching) return;
+  // v8.7: a check-out cannot be undone, so ask when it is well before the shift ends
+  if (S.mode === 'OUT') {
+    var en = toMin(S.dash && S.dash.policy && S.dash.policy.endTime);
+    if (en != null && nowMin() < en - 10 && !confirm('Your shift ends at ' + t12(en) + '. Check out now? This cannot be undone and may count as an early exit or half day.')) return;
+  }
+  clearNote('home-msg'); openCamera();
+}
 function prefetchLocation() {
   if (!navigator.geolocation) return; S.pos = null;
   navigator.geolocation.getCurrentPosition(function (p) { S.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, at: Date.now() }; }, function () { S.pos = null; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
@@ -909,7 +922,10 @@ function openCamera() {
   $('cam').classList.add('on'); show('cam-live'); hide('cam-confirm'); hide('cam-canvas'); show('cam-video'); show('cam-oval');
   $('cam-title').textContent = S.mode === 'IN' ? 'Check-in selfie' : 'Check-out selfie';
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
-    .then(function (st) { S.stream = st; $('cam-video').srcObject = st; })
+    .then(function (st) {
+      if (!$('cam').classList.contains('on')) { st.getTracks().forEach(function (t) { t.stop(); }); return; }   // closed before the camera opened
+      S.stream = st; $('cam-video').srcObject = st;
+    })
     .catch(function () { closeCamera(); note('home-msg', 'Please allow camera access.', 'err', 'Open your browser settings, allow the camera for this site, then try again.'); });
 }
 function shoot() {
@@ -924,11 +940,21 @@ function closeCamera() { if (S.stream) { S.stream.getTracks().forEach(function (
 function confirmPhoto() { closeCamera(); locateThenSend(); }
 function locateThenSend() {
   if (!navigator.geolocation) return note('home-msg', 'Location isn’t available on this device.', 'err');
-  if (S.pos && Date.now() - S.pos.at < 90000) return send(S.pos.lat, S.pos.lng, S.pos.acc);
+  // v8.7: the first GPS fix is often rough; use it only when it is good enough for the server (100 m)
+  if (S.pos && S.pos.acc <= 80 && Date.now() - S.pos.at < 90000) return send(S.pos.lat, S.pos.lng, S.pos.acc);
   busy(true, 'Checking your location…');
   navigator.geolocation.getCurrentPosition(function (p) { send(p.coords.latitude, p.coords.longitude, p.coords.accuracy); },
     function (err) { busy(false); note('home-msg', err && err.code === 1 ? 'Please allow location access.' : 'We couldn’t read your location. Move to an open area and try again.', 'err'); },
     { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+/** v8.7: show the punch at once from the server's reply; the full refresh follows in the background. */
+function showPunch(mode, r) {
+  if (!S.dash) return;
+  var d = JSON.parse(JSON.stringify(S.dash)), t = d.today || { checkIn: '--', checkOut: '--' };
+  if (mode === 'IN') { t.checkIn = r.checkIn; t.checkOut = '--'; t.lateMinutes = r.lateMinutes || 0; } else { t.checkOut = r.checkOut; t.hours = r.workHours; }
+  t.status = r.status; if (r.distance != null) t.distance = r.distance;
+  d.today = t; _sig = ''; paintHome(d);
+  try { localStorage.setItem('att_dash', JSON.stringify(d)); } catch (e) {}
 }
 function send(lat, lng, acc) {
   if (S.punching) return; S.punching = true; $('btn-punch').disabled = true;
@@ -937,7 +963,7 @@ function send(lat, lng, acc) {
   api(mode === 'IN' ? 'checkIn' : 'checkOut', { photo: S.photo, lat: lat, lng: lng, accuracy: acc, skipDashboard: 'true' })
     .then(function (d) {
       busy(false); S.photo = null; S.punching = false;
-      if (d.saved) { toast(d.message || (mode === 'IN' ? 'Checked in' : 'Checked out')); clearNote('home-msg'); }
+      if (d.saved) { showPunch(mode, d); toast(d.message || (mode === 'IN' ? 'Checked in' : 'Checked out')); clearNote('home-msg'); }
       else note('home-msg', d.message, 'err', 'You are ' + d.distance + ' m away · allowed ' + d.allowed + ' m');
       if (d.dashboard) { try { localStorage.setItem('att_dash', JSON.stringify(d.dashboard)); } catch (e) {} paintHome(d.dashboard); setTimeout(function () { loadHome(true); }, 2000); }
       else { _sig = ''; loadHome(true); }

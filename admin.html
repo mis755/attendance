@@ -482,7 +482,7 @@ function isActive(e) { return String(e.status || '').toLowerCase() === 'active';
 /* ---------------- auth ---------------- */
 function doLogin() {
   api('loginAny', { empId: $('a-user').value.trim(), password: $('a-pass').value }).then(function (d) {
-    if (d.role !== 'Admin') { try { localStorage.setItem('att_token', d.token); } catch (e) {} location.href = 'index.html'; return; }
+    if (d.role !== 'Admin') { try { localStorage.setItem('att_token', d.token); localStorage.removeItem('att_dash'); } catch (e) {} location.href = 'index.html'; return; }
     S.token = d.token; try { localStorage.setItem('att_admin_token', d.token); } catch (e) {}
     $('who').textContent = d.name || 'Administrator';
     start(d.boot);
@@ -557,7 +557,7 @@ function loadDashboard(boot) {
 function paintDashboard(d) {
   S.dash = d;
   $('k-total').textContent = d.totalEmployees; $('k-total-s').textContent = 'Attendance ' + d.attendancePercent + '%';
-  $('k-in').textContent = d.checkIns; $('k-in-s').textContent = 'of ' + d.totalEmployees + ' expected';
+  $('k-in').textContent = d.checkIns; $('k-in-s').textContent = 'of ' + Math.max(0, d.totalEmployees - (d.offToday || 0) - (d.leave || 0) - (d.unpaidLeave || 0)) + ' expected';
   $('k-out').textContent = d.checkOuts;
   $('k-flag').textContent = d.lateOrEarly; $('k-flag-s').textContent = 'late after ' + d.lateAfter;
   $('k-nm').textContent = d.notMarked; $('k-nm-s').textContent = d.offToday ? d.offToday + ' on weekly off' : ' ';
@@ -594,7 +594,7 @@ function buildActions(d, act) {
   var push = function (lvl, ic, title, sub, btn) { items.push({ lvl: lvl, ic: ic, title: title, sub: sub, btn: btn }); };
   if (d.pendingLeaves) push('warn', d.pendingLeaves, 'Leave requests waiting', 'Approve or reject so balances and payroll stay right.', ['Review', "go('lv')"]);
   var early = (act || []).filter(function (r) { return r.earlyMinutes > 0 && !r.earlyApproved; });
-  if (early.length) push('warn', early.length, 'Early exits not approved', early.map(function (r) { return r.name; }).slice(0, 4).join(', ') + ' — each costs 0.5 day unless approved.', ['Open log', "go('att')"]);
+  if (early.length) push('warn', early.length, 'Early exits not approved', early.map(function (r) { return r.name; }).slice(0, 4).join(', ') + ' — each uses 0.5 day of paid leave (or salary, if none is left) unless approved.', ['Open log', "go('att')"]);
   if (d.locationFailed) push('bad', d.locationFailed, 'Failed location attempts today', 'People who tried to punch from outside the site radius.', ['Open log', "go('att')"]);
   if (d.notMarked) push('warn', d.notMarked, 'Not marked yet', 'They will be marked ABSENT at day close unless they punch or have leave / week off.', null);
   $('actions').innerHTML = '<div class="sub">Checking payroll inputs…</div>';
@@ -610,13 +610,13 @@ function buildActions(d, act) {
     if (noSal.length) push('bad', noSal.length, 'Active staff with no salary', noSal.map(function (e) { return e.name; }).join(', ') + ' — payroll will show ₹0.', ['Employees', "go('emp')"]);
     var wo = r[1];
     if (wo && wo.missing && wo.missing.length) {
-      push('bad', wo.missing.length, 'Week-off not planned this week', wo.missing.map(function (e) { return e.name; }).slice(0, 5).join(', ') + ' — an unplanned off becomes ABSENT (LOP).', ['Plan offs', "go('wo')"]);
+      push('bad', wo.missing.length, 'Week-off not planned this week', wo.missing.map(function (e) { return e.name; }).slice(0, 5).join(', ') + ' — an unplanned off becomes ABSENT.', ['Plan offs', "go('wo')"]);
       $('wo-dot').textContent = wo.missing.length; $('wo-dot').classList.remove('hide');
     }
     render();
   });
 }
-function openNote(id, name) { S.noteId = id; $('note-title').textContent = 'Note for ' + name; $('note-text').value = ''; openModal('m-note'); }
+function openNote(id, name) { S.noteId = id; $('note-title').textContent = 'Note for ' + name; var cur = (S.act || []).filter(function (r) { return r.attendanceId === id; })[0]; $('note-text').value = (cur && cur.note) || ''; openModal('m-note'); }   // v8.7: Edit keeps the old note
 function saveNote() {
   api('adminSaveNote', { attendanceId: S.noteId, note: $('note-text').value.trim() })
     .then(function () { closeModal('m-note'); toast('Note saved'); loadDashboard(); })
@@ -673,7 +673,7 @@ function paintLeaves(rows) {
   var tb = $('lv-body');
   if (!rows.length) { tb.innerHTML = empty(8, 'No requests here.'); return; }
   tb.innerHTML = rows.map(function (r) {
-    var bal = r.bal && String(r.department || '').toLowerCase() === 'office' ? '<div class="sub">Balance: ' + Math.max(0, Number(r.bal.left) || 0) + '/' + (r.bal.total || 24) + ' · usable ' + Math.max(0, Number(r.bal.now) || 0) + '</div>' : '';
+    var bal = r.bal ? '<div class="sub">Balance: ' + Math.max(0, Number(r.bal.left) || 0) + '/' + (r.bal.total || 24) + ' · usable ' + Math.max(0, Number(r.bal.now) || 0) + '</div>' : '';
     var act = r.status === 'Pending' ? '<button class="btn green sm" onclick="decide(\'' + attr(r.leaveId) + '\',\'Approved\',\'' + attr(r.name) + '\')">Approve</button> ' +
       '<button class="btn red sm" onclick="decide(\'' + attr(r.leaveId) + '\',\'Rejected\',\'' + attr(r.name) + '\')">Reject</button>' : '';
     return '<tr' + (r.unpaidDays > 0 && r.status === 'Pending' ? ' class="flag"' : '') + '><td><div class="name">' + esc(r.name) + '</div><div class="sub">' + esc(r.empId) + ' · ' + esc(r.department) + '</div>' + bal + '</td>' +
@@ -743,7 +743,7 @@ function paintMuster() {
       var real = list.filter(function (c) { return c !== 'LF'; });
       if (real.length) {
         code = real.slice().sort(function (a, b) { return RANK[a] - RANK[b]; })[0]; cls = 'c-' + code;
-        if (real.length > 1) { cls += ' c-X'; tip = 'Two rows this day: ' + real.join(' + ') + ' — both are counted in payroll'; }
+        if (real.length > 1) { cls += ' c-X'; tip = 'Two rows this day: ' + real.join(' + ') + ' — payroll counts the day once'; }
       } else if (list.length) { code = 'LF'; cls = 'c-LF'; tip = 'Only failed location attempts'; }
       else if (woSet[e.empId + '|' + d] || woSet['ALL|' + d] || (fixedSun && dow(d) === 0)) { code = 'WO'; cls = 'c-WO'; }
       else if (hol[d]) { code = 'HO'; cls = 'c-HO'; tip = hol[d]; }
@@ -834,6 +834,9 @@ function payFlags(r, m) {
   var f = [], sal = Number(r.salary) || 0, wd = Number(r.workingDays) || 0;
   if (!sal) f.push(['bad', 'No salary']);
   if (Number(r.net) < 0) f.push(['bad', 'Negative net']);
+  if (Number(r.fromLeave) > 0) f.push(['info', r.fromLeave + 'd paid from leave balance']);
+  if (Number(r.halfDayDeduction) > 0) f.push(['info', 'Half-day cut ' + money(r.halfDayDeduction)]);
+  if (Number(r.earlyExitDeduction) > 0) f.push(['info', 'Early-exit cut ' + money(r.earlyExitDeduction)]);
   if (Number(r.present) > wd && wd) f.push(['bad', 'Present > working days (double rows?)']);
   if (sal && wd) {
     var perDay = sal / wd, lopDays = r.lopDays != null && r.lopDays !== '' ? Number(r.lopDays) : Math.round((Number(r.lopDeduction) || 0) / perDay * 10) / 10;
@@ -854,7 +857,7 @@ function paintChecks() {
     var rot = (wo.employees || []).filter(function (e) { return !e.fixedOff; }), cnt = {};
     (wo.list || []).forEach(function (w) { cnt[w.empId] = (cnt[w.empId] || 0) + 1; });
     var short = rot.filter(function (e) { return (cnt[e.empId] || 0) < WO_TARGET; });
-    checks.push(short.length ? ['warn', short.length + ' rotating-off employee(s) have fewer than ' + WO_TARGET + ' week-offs planned', short.map(function (e) { return e.name + ' ' + (cnt[e.empId] || 0) + '/' + WO_TARGET; }).join(', ') + ' — unplanned offs are charged as LOP.']
+    checks.push(short.length ? ['warn', short.length + ' rotating-off employee(s) have fewer than ' + WO_TARGET + ' week-offs planned', short.map(function (e) { return e.name + ' ' + (cnt[e.empId] || 0) + '/' + WO_TARGET; }).join(', ') + ' — an unplanned off shows as ABSENT until it is planned.']
       : ['ok', 'Week-offs planned for all rotating staff', rot.length + ' people']);
   }
   var wds = {}; (S.pay || []).forEach(function (r) { wds[r.workingDays] = 1; });
@@ -935,7 +938,7 @@ function emailSlip() {
 function slipHTML(s) {
   var line = function (l, v, b) { return '<tr><td>' + l + '</td><td class="r"' + (b ? ' style="font-weight:800"' : '') + '>' + v + '</td></tr>'; };
   var ded = (s.lopDeduction ? line('Loss of pay (' + s.lopDays + ' d)', money2(s.lopDeduction)) : '') +
-    (s.lateDeduction ? line('Late marks (' + s.deductibleLates + ' charged)', money2(s.lateDeduction)) : '') +
+    (s.lateDeduction ? line('Late marks (' + s.deductibleLates + ' over the limit)', money2(s.lateDeduction)) : '') +
     (s.halfDayDeduction ? line('Half days (' + s.halfDays + ')', money2(s.halfDayDeduction)) : '') +
     (s.earlyExitDeduction ? line('Early exit (' + s.earlyExitCount + ')', money2(s.earlyExitDeduction)) : '') +
     (s.otherDeduction ? line('Other', money2(s.otherDeduction)) : '');
@@ -973,7 +976,7 @@ function paintEmployees() {
   });
   $('emp-count').textContent = list.length;
   $('emp-body').innerHTML = list.length ? list.map(function (r) {
-    var noSal = !(Number(r.salary) > 0), lv = r.leave && String(r.department).toLowerCase() === 'office' ? Math.max(0, Number(r.leave.left) || 0) + '/' + (r.leave.total || 24) : '-';
+    var noSal = !(Number(r.salary) > 0), lv = r.leave ? Math.max(0, Number(r.leave.left) || 0) + '/' + (r.leave.total || 24) : '-';
     return '<tr' + (noSal && isActive(r) ? ' class="flag"' : '') + '><td class="num">' + esc(r.empId) + '</td><td><div class="name">' + esc(r.name) + '</div><div class="sub">' + esc(r.mobile || '') + '</div></td>' +
       '<td>' + esc(r.designation || '-') + '</td><td>' + esc(r.department || '-') + '</td><td>' + esc(r.siteId || '-') + '</td><td class="num">' + esc(r.joining || '-') + '</td>' +
       '<td class="num">' + (noSal ? '<span class="tag t-bad">Missing</span>' : money(r.salary)) + '</td><td>' + (isActive(r) ? '<span class="tag t-ok">Active</span>' : '<span class="tag">' + esc(r.status) + '</span>') + '</td><td class="num">' + lv + '</td></tr>';
